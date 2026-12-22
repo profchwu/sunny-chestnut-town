@@ -54,7 +54,7 @@ header,footer{position:static;flex-wrap:wrap;justify-content:center;padding:0 1v
 #spots button{scale:var(--unit);translate:-50% -50%;margin-top:-64px}
 #enter,#zoom{position:absolute;z-index:1}
 #enter{bottom:5%;left:50%;translate:-50%;background:#ffda63}
-#zoom{right:2%;top:45%;font-size:.85em}
+#zoom{right:2%;top:48%;font-size:.85em}
 dialog.wide{width:min(96vw,110vh);max-height:96dvh;padding:1rem}
 .atlas{position:relative;aspect-ratio:1.5;margin-top:1rem}
 .atlas button,.atlas i{position:absolute;translate:-50% -100%;white-space:nowrap;font-size:clamp(11px,1.2vw,18px);padding:.25em .5em}
@@ -62,10 +62,11 @@ dialog.wide{width:min(96vw,110vh);max-height:96dvh;padding:1rem}
 .atlas button:last-child{translate:-88% -100%}
 @media(max-width:650px){#spots button{margin-top:-82px}#enter{bottom:3%}#zoom{top:3%}#kid img{width:64px;left:-32px}}
 #kid img{width:34px;left:-17px}
-#mini{position:absolute;right:2%;top:17%;width:clamp(100px,12vw,180px);aspect-ratio:1.5;background:url(meadow.png) center/cover;box-shadow:0 0 0 3px #fff5d2,0 3px 9px #432b26a0;border-radius:.6em}
+#mini{position:absolute;right:2%;top:27%;width:clamp(100px,12vw,180px);aspect-ratio:1.5;background:url(meadow.png) center/cover;box-shadow:0 0 0 3px #fff5d2,0 3px 9px #432b26a0;border-radius:.6em}
 #locator,#target{position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none}
 #locator{background:#ed3221;border:2px solid white;width:11px;height:11px;box-shadow:0 0 3px black}
 #target{border:3px solid white;box-shadow:0 0 0 2px #216250;background:#24785888;width:20px;height:15px;animation:bob .5s alternate infinite}
 #spots button:focus-visible{z-index:1}
 @media(max-aspect-ratio:13/10){#mini{top:3%;left:3%;width:88px}#zoom{top:3%}#kid img{width:40px;left:-20px}}
 @media(max-height:500px){#mini{display:none}}
+

@@ -63,7 +63,7 @@ globalThis.performance={now:()=>clock}
 globalThis.requestAnimationFrame=()=>1
 globalThis.cancelAnimationFrame=()=>{}
 globalThis.document.getElementById=()=>({classList:{toggle(){},remove(){}},style:{setProperty(){}}})
-for(let fps of [30,60,120]){
+for(let fps of [5,10,30,60,120]){
  s.x=769;s.y=520;keys.add('d');startWalk()
  for(let j=0;j<fps;j++){clock+=1000/fps;tick(clock)}
  assert.ok(Math.abs(s.x-917)<.001)
@@ -75,5 +75,5 @@ for(let i=0;i<gates.length;i++){
  assert.equal(frame,0);assert.equal(distance([s.x,s.y],gates[i]),0)
 }
 `)
-console.log('PASS 60 routes, diagonal, sliding, bridge, walls, migration, 30/60/120fps, arrival')
+console.log('PASS 60 routes, diagonal, sliding, bridge, walls, migration, 5/10/30/60/120fps, arrival')
 

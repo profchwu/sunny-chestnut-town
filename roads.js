@@ -68,9 +68,9 @@ function camera(){
  const view=$('town'),world=$('world'),kid=$('kid')
  if(!view.clientWidth)return
  let w=view.clientWidth,h=view.clientHeight
- scale=Math.max(w/1536,h/1024,Math.max(w/860,h/540)*zoom)
+ scale=Math.max(w/1536,h/1024,Math.max(w/1030,h/625)*zoom)
  ox=clamp(w/2-s.x*scale,w-1536*scale,0)
- oy=clamp(h*.56-s.y*scale,h-1024*scale,0)
+ oy=clamp(h*.61-s.y*scale,h-1024*scale,0)
  world.style.transform='translate3d('+ox+'px,'+oy+'px,0) scale('+scale+')'
  kid.style.transform='translate3d('+s.x+'px,'+s.y+'px,0)'
  world.style.setProperty('--unit',1/scale)
@@ -95,7 +95,7 @@ function startWalk(){
  frame=requestAnimationFrame(tick)
 }
 function tick(time){
- let step=148*Math.min(.04,Math.max(0,(time-then)/1000))
+ let step=148*Math.min(.2,Math.max(0,(time-then)/1000))
  then=time; moved=true
  let x=s.x,y=s.y
  if(path.length){
