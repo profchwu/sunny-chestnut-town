@@ -1,0 +1,182 @@
+const $=id=>document.getElementById(id), box=document.querySelector('dialog'), key='sunnyChestnut10'
+const places=['橡果學校','晴栗銀行','果香商店','花田投資','回家','溪畔小橋']
+const coords=[[30,30,33,46],[76,30,71,46],[12,54,24,56],[89,54,76,57],[28,79,41,71],[82,76,65,71]]
+const fresh=()=>({days:[],day:1,cash:100,bank:0,mood:70,learn:0,energy:5,debt:0,units:0,bag:[],log:[],phase:'school',x:50,y:62,pre:[],post:[]})
+let s=fresh(),saved=true
+try{s=JSON.parse(localStorage.getItem(key))||s}catch{saved=false}
+const price=()=>[20,16,22,19,14,18,23,20,15,12,17,24,18,21][s.day-1]
+const total=()=>s.cash+s.bank+s.units*price()-s.debt
+const delta=n=>n>0?'+'+n:String(n)
+const balance=()=>`現金 ${s.cash} ＋ 存款 ${s.bank} ＋ 花田 ${s.units*price()} − 欠款 ${s.debt} ＝ 淨資產 ${total()} 元`
+const icons=[
+'<circle cx="16" cy="16" r="10" fill="#ffbf37"/><path d="M16 1v4m0 22v4M1 16h4m22 0h4M5 5l3 3m16 16 3 3M5 27l3-3M24 8l3-3"/>',
+'<circle cx="16" cy="16" r="13" fill="#ffbd28"/><circle cx="16" cy="16" r="9" fill="#ffdf62"/><path d="M16 10v12m-4-9h8m-8 5h8"/>',
+'<path fill="#ffaaa0" d="M5 12Q10 5 20 8l5-4v7l5 3v7l-5 1-3 6h-4v-3h-7v3H7l-2-6Q0 20 5 12Z"/><path d="M11 11h6m5 4v1"/>',
+'<path fill="#f56859" d="M16 28C-13 9 11-3 16 10 22-3 45 9 16 28Z"/>',
+'<path fill="#71c1e1" d="M2 6Q10 4 16 9Q22 4 30 6V26Q22 24 16 28Q10 24 2 26ZM16 9V28"/>',
+'<path fill="#ffcf32" d="M19 1 5 19h9l-2 12 15-19h-9Z"/>',
+'<path fill="#93c976" d="M2 7l9-4 10 4 9-4v22l-9 4-10-4-9 4ZM11 3v22M21 7v22"/><circle cx="16" cy="14" r="4" fill="#ff7252"/>',
+'<path fill="#e49446" d="M11 7Q16-2 21 7Q28 8 28 18V28H4V18Q4 8 11 7Z"/><rect x="9" y="16" width="14" height="9" rx="2" fill="#ffd86c"/><path d="M13 11h6"/>',
+'<rect x="5" y="4" width="22" height="25" rx="3" fill="#82bda4"/><path d="M10 4v25m4-18h9m-9 6h7"/>',
+'<path d="M5 8h22M5 16h22M5 24h22" stroke-width="3"/>']
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 32 32" stroke="#65391e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none">'+icons[i]+'</svg>'
+function render(){
+try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
+$('hud').innerHTML=`<div class="plate date">${icon(0)}<div><small>晴栗鎮 · ${s.phase==='school'?'早晨':'放學後'}</small>第 <b class="big">${s.day}</b> / 14 天</div></div>
+<div class="plate stats">${['現金','存款','心情','知識','體力'].map((t,i)=>`<div class="stat">${icon(i+1)}<div><small>${t}</small><b class="big">${[s.cash,s.bank,s.mood,s.learn,s.energy+'/5'][i]}</b></div></div>`).join('')}</div>
+<button onclick="menu()" aria-label="選單">${icon(9)}</button>`
+$('spots').innerHTML=places.map((p,i)=>`<button style="left:${coords[i][0]}%;top:${coords[i][1]}%" class="${i===(s.phase==='school'?0:4)?'go':''}" onclick="visit(${i})">${p}</button>`).join('')
+$('kid').style.left=s.x+'%';$('kid').style.top=s.y+'%'
+$('task').innerHTML='<small>◆ 今日任務　·　淨資產 '+total()+' 元</small>'+(s.phase==='school'?'點橡果學校上學，領 20 元零用錢':'自由探索，準備好就回家日結')+(!saved?'（無法存檔）':'')
+$('tools').innerHTML=['地圖 M','背包 B','手帳 J'].map((t,i)=>`<button onclick="tool(${i})">${icon(i+6)}${t}</button>`).join('')
+}
+let locked=false
+box.oncancel=e=>{if(locked)e.preventDefault()}
+function show(title,body,actions=[],lock=false){
+locked=lock
+box.innerHTML=(lock?'':'<button class="close" aria-label="返回" onclick="box.close()">×</button>')+'<h2 id="title">'+title+'</h2>'+body
+actions.forEach(([label,fn,hint='',disabled=false,go=false])=>{
+let b=document.createElement('button');b.innerHTML=label+(hint?'<small>'+hint+'</small>':'');b.disabled=disabled;b.onclick=fn;if(go)b.className='go';box.append(b)
+})
+if(!box.open)box.showModal()
+box.querySelector('button:not(.close):enabled, summary')?.focus();box.scrollTop=0
+}
+const closeBox=()=>box.close()
+function change(label,cash=0,mood=0,learn=0,energy=0,why=''){
+let old=s.mood,e=s.energy
+s.cash+=cash;s.mood=Math.min(100,Math.max(0,old+mood));s.learn+=learn;s.energy=Math.min(5,e+energy)
+s.log.push({day:s.day,label,why,detail:`現金 ${delta(cash)}・心情 ${delta(s.mood-old)}・知識 ${delta(learn)}・體力 ${delta(s.energy-e)}`})
+render()
+}
+function feedback(){
+let a=s.log.at(-1)
+show(a.label,'<p>'+a.why+'</p><div class="note">'+a.detail+'</div>'+balance(),[['繼續探索',closeBox,'',false,true]])
+}
+function eventDay(){
+let [d,title,story,...options]=events[s.day-1]
+show('第 '+s.day+' 天・'+title,'<small>上學領到 20 元，知識 +1，體力 −1</small><p>'+story+'</p>',options.map(([label,c,m,k,why])=>[label,()=>{
+s.phase='free';change(label,c,m,k,0,why);Object.assign(s.log.at(-1),{d,title});render();feedback()
+},`現金 ${delta(c)} 元・心情 ${delta(m)}・知識 ${delta(k)}`+(s.cash+c<0?'（現金不足）':''),s.cash+c<0]),true)
+}
+function visit(i){
+s.x=coords[i][2];s.y=coords[i][3];render()
+if(s.phase==='school'){
+if(i!==0)return show('先去上學','今天的第一站是橡果學校。',[['前往學校',()=>visit(0)]])
+if(!s.pre.length){s.phase='pre';render();return test()}
+s.phase='event';change('上學與零用錢',20,0,1,-1);return eventDay()
+}
+if(i===4)return show('回家休息','<p>'+balance()+'</p>日結後不能再進行今天的活動。',[['結束今天',settle,s.day===14?'進入後測與回顧':'睡一覺，明早體力全滿',false,true]])
+activity(i)
+}
+function records(day){return s.log.filter(a=>a.day===day).map(a=>'<p>'+(a.title?a.title+' → ':'')+a.label+'<small>'+a.detail+'</small>'+a.why+'</p>').join('')}
+function night(){
+show('第 '+s.day+' 天・晚安晴栗鎮','<div class="note">'+balance()+'<br>今日淨變化 '+delta(total()-(s.days.at(-2)?.value??100))+' 元（含花價變化）</div>'+records(s.day)+'<p>想一想，明天還會做一樣的選擇嗎？</p>'+(s.day===7?report():''),[[s.day===14?'開始後測':'睡到明天',()=>{
+if(s.day===14){s.phase='post';render();return test()}
+s.day++;s.phase='school';s.energy=5;render();box.close()
+},s.day===14?'完成十題後看旅程回顧':'',false,true]],true)
+}
+function settle(){
+s.phase='night'
+if(s.day%7===0)change('銀行結息',Math.floor(s.bank/20),0,0,0,'每滿 20 元存款，領 1 元現金。這是遊戲規則。')
+s.days.push({value:total(),text:balance(),mood:s.mood,learn:s.learn,energy:s.energy})
+render();night()
+}
+function activity(i){
+let actions=[],intro=balance()
+function offer(label,hint,c,m,k,e,why,fn=()=>{},blocked=''){
+let error=blocked||(s.cash+c<0?'現金不足':s.energy+e<0?'體力不足':'')
+actions.push([label,()=>{fn();change(label,c,m,k,e,why);feedback()},hint+'　'+[c?'現金 '+delta(c):'',m?'心情 '+delta(m):'',k?'知識 '+delta(k):'',e?'體力 '+delta(e):''].filter(Boolean).join('・')+(error?'（'+error+'）':''),!!error])
+}
+if(i===0||i===5){
+let label=i?'溪邊散步':'圖書室閱讀'
+offer(label,'免費，每天一次',0,i?6:1,i?0:2,-1,i?'不用花錢也可以放鬆。':'讀書可以累積知識，也需要安排休息。',()=>{},s.log.some(a=>a.day===s.day&&a.label===label)?'今天已完成':'')
+}
+if(i===2){
+intro+='。買完到背包使用。'
+for(let [item,c] of Object.entries(items))offer('買'+item,items[item][1],-c[0],0,0,0,'已放入背包。物品不能換回現金，不計入淨資產。',()=>s.bag.push(item))
+}
+if(i===1){
+intro+='<p>第 7、14 天日結，每存滿 20 元就送 1 元現金。借款限一筆，每次借 20 元，含費用要還 22 元。第 14 天前可隨時還，結局未還會扣除欠款。</p><small>利息與借款都是遊戲示範。</small>'
+for(let n of [10,50]){
+offer('存入 '+n+' 元','存款 +'+n,-n,0,0,0,'錢換了位置，淨資產不變。',()=>s.bank+=n)
+offer('提領 '+n+' 元','存款 −'+n,n,0,0,0,'領出自己的錢，淨資產不變。',()=>s.bank-=n,s.bank<n?'存款不足':'')
+}
+if(!s.debt)offer('借 20 元','欠款 +22，淨資產 −2',20,0,0,0,'多了 20 元現金，也要還 22 元。先留好還款的錢。',()=>s.debt=22)
+else offer('還清 22 元','欠款 −22',-22,0,0,0,'還款後欠款歸零，借款時已算入費用。',()=>s.debt=0)
+}
+if(i===3){
+intro+='<p>持有 '+s.units+' 份，每份今天 '+price()+' 元。花價每天會漲或跌，可能虧錢。結局按最後一天價格計算。</p>每天限交易一次，遊戲價格為預設。'
+let block=s.traded===s.day?'今天已交易':''
+for(let n of [1,-1])offer(n===1?'買一份':'賣一份','持有份數 '+delta(n),-price()*n,0,0,-1,'今天以市價交易，成交當下淨資產不變。留意明天的花價。',()=>{s.units+=n;s.traded=s.day},block||(n<0&&!s.units?'沒有花田':''))
+}
+show(places[i],intro,actions)
+}
+const items={'蘋果':[5,'使用後體力 +1'],'蜂蜜麵包':[12,'使用後體力 +3'],'花束':[15,'使用後心情 +8']}
+function diary(){
+return s.days.map((a,i)=>'<details><summary>第 '+(i+1)+' 天　淨資產 '+a.value+' 元</summary>'+a.text+'<p>心情 '+a.mood+'・知識 '+a.learn+'・體力 '+a.energy+'</p>'+records(i+1)+'</details>').join('')
+}
+function tool(i){
+if(!i)return show('晴栗鎮・地圖','<img src="town.png" width="100%" alt="左上學校、右上銀行、左邊商店、右邊花田、左下家、右下小橋">',places.map((p,j)=>[p,()=>{box.close();visit(j)},['上課、閱讀','存提款、借還款','購買物品','體驗價格波動','結束今天','免費散步'][j]]))
+if(i===1)return show('小栗的背包',s.bag.length?'體力最高 5，心情最高 100。':'背包空空的，放學後去果香商店看看吧。',[...new Set(s.bag)].map(t=>['使用'+t+' × '+s.bag.filter(v=>v===t).length,()=>{s.bag.splice(s.bag.indexOf(t),1);change('使用'+t,0,t==='花束'?8:0,0,t==='蘋果'?1:t==='花束'?0:3,'用掉一件物品，超過上限的部分不累積。');feedback()},items[t][1],t==='花束'?s.mood===100:s.energy===5]))
+show('理財手帳・第 '+s.day+' 天','<progress max="14" value="'+s.days.length+'"></progress> 已完成 '+s.days.length+' 天<div class="note">'+balance()+'</div>花田 '+s.units+' 份，今日每份 '+price()+' 元。<h3>今天的紀錄</h3>'+(records(s.day)||'還沒開始活動。')+diary())
+}
+const disclaimer='<small>自編示範題，未經驗證，非正式量表。第 1 題依規劃書所錄 Jin 等人（2025）公開摘錄改寫，選項自編。DOI 10.1177/10497315251378023。第 8、9 題參考 Batty 等人（2015）問卷的利息與選擇取捨概念。第 2 至 10 題皆自編。只在本機記錄遊戲進度，不收集個資。</small>'
+function test(){
+const stage=s.phase,answers=s[stage],n=answers.length
+let [d,q,options,right]=quiz[n]
+show((stage==='pre'?'出發前測':'旅程後測')+'・'+(n+1)+' / '+quiz.length,'<p>'+q+'</p>'+disclaimer,[...options,'不知道'].map((o,j)=>[o,()=>{
+answers.push(j)
+if(answers.length===quiz.length){
+s.phase=stage==='pre'?'school':'end';render()
+if(s.phase==='end')return ending()
+box.close();visit(0)
+}else{render();test()}
+}]),true)
+}
+function report(){
+let out='<h3>知識題</h3>'
+for(let stage of ['pre','post']){
+let arr=s[stage];if(!arr.length)continue
+let ok=arr.filter((v,i)=>v===quiz[i][3]).length,unknown=arr.filter(v=>v===3).length
+out+='<p>'+(stage==='pre'?'前測':'後測')+'　答對 '+ok+'・答錯 '+(arr.length-ok-unknown)+'・不知道 '+unknown+'</p>'
+}
+out+='<small>每題答對得一分。相同題目可能因熟悉而進步，不能據此推論成效。遊戲知識值和行為另列，不計入測驗。</small>'
+dims.forEach((d,i)=>{
+let list=s.log.filter(a=>a.d===i)
+out+='<div class="note"><b>'+d+'</b>'
+for(let stage of ['pre','post']){
+let arr=s[stage],qs=quiz.map((q,k)=>k).filter(k=>quiz[k][0]===i)
+if(arr.length)out+='　'+(stage==='pre'?'前':'後')+' '+qs.filter(k=>arr[k]===quiz[k][3]).length+'/'+qs.length
+}
+out+='<p>遊戲行為・'+list.length+' 次</p>'+list.map(a=>'<small>第 '+a.day+' 天・'+a.label+'。'+a.why+'</small>').join('')+'<p>下次試試看：'+tips[i]+'</p></div>'
+})
+if(s.post.length===quiz.length)out+='<details><summary>逐題看解答</summary>'+quiz.map(([,q,o,r,w],i)=>'<p>'+q+'<small>前測 '+(o[s.pre[i]]||'不知道')+'／後測 '+(o[s.post[i]]||'不知道')+'</small>答案 '+o[r]+'。'+w+'</p>').join('')+'</details>'
+return out+disclaimer
+}
+function ending(){
+show('晴栗鎮・14 天旅程完成','<div class="note">'+balance()+'<br>比出發時 '+delta(total()-100)+' 元・心情 '+s.mood+'・知識 '+s.learn+'</div>'+(s.debt?'還有欠款，已從淨資產扣除。':'目前沒有欠款。')+report()+'<h3>每日選擇與資產</h3>'+diary(),[['重新遊玩',restart]],true)
+}
+function restart(){
+show('確定重新開始？','本機這一輪的選擇和測驗紀錄會被清除。',[['保留進度',()=>s.phase==='end'?ending():box.close()],['清除紀錄並重玩',()=>{s=fresh();render();box.close()}]],true)
+}
+function menu(){
+show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點地點直接前往，或用方向鍵、WASD 走動，F 前往最近地點。M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
+}
+document.addEventListener('keydown',e=>{
+if(box.open||e.altKey||e.ctrlKey||e.metaKey)return
+let k=e.key.toLowerCase(),idx='mbj'.indexOf(k)
+if(k.length===1&&idx>=0)return tool(idx)
+if(k==='escape')return menu()
+if(k==='f'){
+let dist=([,,x,y])=>(x-s.x)**2+((y-s.y)*.56)**2
+return visit(coords.indexOf([...coords].sort((a,b)=>dist(a)-dist(b))[0]))
+}
+let dir={arrowup:[0,-3],w:[0,-3],arrowdown:[0,3],s:[0,3],arrowleft:[-2,0],a:[-2,0],arrowright:[2,0],d:[2,0]}[k]
+if(dir){e.preventDefault();s.y=Math.max(43,Math.min(74,s.y+dir[1]));s.x=Math.max(s.y>62?40:23,Math.min(s.y>66?66:77,s.x+dir[0]));render()}
+})
+render()
+if(s.phase==='event')eventDay()
+if(s.phase==='night')night()
+if(['pre','post'].includes(s.phase))test()
+if(s.phase==='end')ending()
+
