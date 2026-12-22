@@ -143,4 +143,6 @@ dialog button small{opacity:1;line-height:1.65}
 dialog button:disabled:has(.effect){opacity:.8}
 @media(prefers-reduced-motion:no-preference){.notice{animation:reveal .23s ease-out}}
 @keyframes reveal{from{transform:translateY(5px);opacity:.3}}
+/* Leave room for the player's head, including when zoomed out. */
+#spots button:not(.bin){margin-top:calc(-75px - 28px * var(--unit))}
 
