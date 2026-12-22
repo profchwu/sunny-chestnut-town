@@ -39,7 +39,7 @@ function catalog(kind){
  }),['打開背包',()=>tool(1)]])
 }
 
-const companions=[['奶茶小貓',24,'#f3a556'],['可可小狗',32,'#bf7849'],['雪球兔兔',28,'#ffefdf']]
+const companions=[['奶茶小貓',24,'#f3a556'],['可可小狗',32,'#bf7849'],['雪球兔兔',28,'#ffefdf'],['柚子狐狸',36,'#f9a263'],['冰糖企鵝',30,'#91b8cc'],['翡翠小龍',42,'#94dc89']]
 const petGear=['不戴配件','紅領巾','藍蝴蝶結','金色皇冠']
 const hats=['原來的造型','薄荷領巾','星星髮夾','探險眼鏡','金色皇冠']
 const crown='<path fill="#ffd24b" d="M10 16L7 4 18 10 25 1 32 10 43 4 40 16Z"/><circle cx="25" cy="11" r="3" fill="#ed7051"/>'
@@ -47,9 +47,44 @@ const gearArt=['','<path fill="#de5746" d="M10 32Q25 39 40 32L27 45Z"/>','<path 
 const hatArt=['','<path fill="#74eac5" d="M8 10Q25 18 42 10L39 19 28 22 41 37 32 40 20 23 10 20Z"/>','<path fill="#ffda4a" d="M25 3L31 17 47 19 35 30 38 46 25 38 11 46 14 30 3 19 19 17Z"/>','<g fill="#c0f3ff55" stroke-width="3"><circle cx="13" cy="25" r="10"/><circle cx="37" cy="25" r="10"/><path d="M23 24H27"/></g>',crown]
 const buddy=()=>s.petList?.find(p=>p.id===s.follow)
 const petRank=p=>p.xp>=5?3:p.xp>=2?2:1
-function petPicture(id,gear=0){
- const ears=['<path d="M9 23L7 6 21 15H29L43 6 41 23Z"/>','<path d="M13 14Q1 11 3 32Q10 38 14 24M37 14Q49 11 47 32Q40 38 36 24" fill="#794830"/>','<ellipse cx="17" cy="12" rx="6" ry="11"/><ellipse cx="33" cy="12" rx="6" ry="11"/>'][id]
- return '<ellipse cx="25" cy="46" rx="19" ry="3" stroke="none" fill="#593b3055"/><g fill="'+companions[id][2]+'"><rect x="12" y="28" width="26" height="18" rx="8"/>'+ears+'<rect x="8" y="13" width="34" height="23" rx="11"/></g><path d="M16 22V25M34 22V25" stroke-width="4" stroke-linecap="round"/><ellipse cx="25" cy="30" rx="7" ry="4" fill="#fff6de" stroke="none"/><path d="M23 28H27L25 30Z"/>'+gearArt[gear]
+const families=[
+ ['小奶貓','虎斑貓','晨星飛貓','#ffad39','#ffdf77','#fff0a5'],
+ ['小幼犬','斑點犬','烈焰守護犬','#c48852','#d97649','#ff9662'],
+ ['小毛球','長耳兔','月光仙兔','#fff2e4','#f3c7ff','#eaa3ff'],
+ ['小赤狐','白尾狐','夕霞靈狐','#f77c2d','#f55f31','#ffb965'],
+ ['企鵝寶寶','藍背企鵝','冰晶皇企鵝','#417eac','#4785d4','#87e5ff'],
+ ['小綠龍','翡翠幼龍','翠翼神龍','#58c592','#37bcad','#80ffcc']
+]
+function petPicture(id,gear=0,level=1){
+ const f=families[id],baby=level===1,adult=level===3,fur=baby?companions[id][2]:f[level+1]
+ const reflect=x=>x+'<g transform="translate(50 0) scale(-1 1)">'+x+'</g>'
+ const ears=[
+ '<path d="M8 22L6 5Q13 6 20 14"/><path fill="#faaca0" stroke="none" d="M10 16L9 10 15 14Z"/>',
+ '<path d="M15 14Q0 9 2 28Q5 39 14 27Z" fill="#78452f"/>',
+ '<ellipse cx="16" cy="10" rx="6" ry="'+(baby?9:15)+'"/><ellipse cx="16" cy="8" rx="2.5" ry="'+(baby?5:10)+'" stroke="none" fill="#ff9fb3"/>',
+ '<path d="M10 22L2 2Q18 6 21 16"/><path d="M10 15L6 7 16 13Z" fill="#593637"/>',
+ '<path d="M14 15Q15 8 25 7L28 14Z"/>',
+ '<path fill="#ffce63" d="M9 21Q2 10 11 1L18 16Z"/><path d="M10 21L1 15 6 26Z"/>'
+ ][id]
+ const wings=adult?reflect('<path stroke="#845127" fill="'+f[5]+'" d="'+(id===5?'M17 38Q8 9-9 9L-5 24-10 30Q1 28 7 42Z':id===4?'M14 41L-8 33 1 29-6 18 4 21 6 10 17 29Z':'M17 40Q-6 44-5 33L1 32Q-9 29-8 16Q1 22 10 21Z')+'"/><path d="M9 34L0 27" stroke="#fffcea"/>'):''
+ const tail=!baby&&[0,1,3,5].includes(id)?'<path d="M16 44Q-1 43 1 24Q10 25 17 39Z"/><path fill="#fff6da" d="M3 34L1 24 9 29Z"/>':''
+ const mask=[
+  '<path d="M18 13L21 17M25 12V17M32 13L29 17" stroke="#96502b" stroke-width="3"/>',
+  '<ellipse cx="16" cy="23" rx="8" ry="9" fill="#874427" stroke="none"/>',
+  '<path d="M19 12L24 17 31 12" fill="#ffb0ca" stroke="none"/>',
+  '<path fill="#fff4d8" stroke="none" d="M8 23L25 29 42 23Q38 41 25 37Q10 37 8 23"/>',
+  '<path fill="#fff" stroke="none" d="M9 24Q13 11 25 20Q36 10 41 24Q42 36 25 36T9 24"/>',
+  '<path fill="#fce472" d="M17 12L25 1 33 12Z"/>'
+ ][id]
+ const scale=baby?.78:level===2?.94:1.04
+ const eyes=reflect('<ellipse cx="16" cy="24" rx="2.6" ry="3.6" fill="#3e2c2b" stroke="none"/><circle cx="15.5" cy="22.7" r="1" fill="white" stroke="none"/>')
+ return '<g transform="translate(25 47) scale('+scale+') translate(-25 -47)" stroke-linejoin="round"><ellipse cx="25" cy="46" rx="21" ry="3" stroke="none" fill="#593b3055"/>'+wings+'<g fill="'+fur+'">'+tail+'<rect x="12" y="27" width="26" height="19" rx="7"/>'+reflect('<ellipse cx="16" cy="44" rx="6" ry="3.5" fill="'+(id===4?'#ffbd36':'#fff4dd')+'"/>')+'<rect x="7" y="11" width="36" height="25" rx="12"/>'+reflect(ears)+'</g>'+(!baby||id>=3?mask:'')+eyes+'<ellipse cx="25" cy="30" rx="7" ry="4" fill="#fff6de" stroke="none"/>'+(id===4?'<path fill="#ffbb24" d="M19 28H31L25 33Z"/>':'<path d="M23 28H27L25 30Z"/>')+petBadge(level)+gearArt[gear]+'</g>'
+}
+function petAlbum(){
+ show('六種夥伴・成長圖鑑','每天餵食、陪玩各可增加 1 點親密度。2 點升到 Lv.2，5 點升到 Lv.3。所有夥伴分別成長。'+companions.map(([name,cost],id)=>{
+  const p=s.petList?.find(x=>x.id===id)
+  return '<h3>'+name+'・'+cost+' 元</h3>'+growth(p||{id,xp:-1})
+ }).join(''),[['回寵物店',petStore]])
 }
 function petStore(){
  const choices=companions.map(([name,price],id)=>{
@@ -64,7 +99,7 @@ function petStore(){
   if(s.cash<c)return
   s.feed=(s.feed||0)+q;change('買飼料 '+q+' 份',-c,0,0,0,'按 P 餵食。');petStore()
  },'現金 −'+c+' 元・剩 '+Math.max(0,s.cash-c)+' 元'+(s.cash<c?'（現金不足）':''),s.cash<c])
- show(places[petShop],'<p>現金 '+s.cash+' 元・飼料 '+(s.feed||0)+' 份</p>每種限一隻，不可轉賣。飼料單份 4 元，三份 10 元。先想想日後照顧的費用。',[...choices,['寵物與換裝 P',wardrobe]])
+ show(places[petShop],'<button class="go" onclick="petAlbum()">查看六種夥伴・三階段成長圖鑑</button><p>現金 '+s.cash+' 元・飼料 '+(s.feed||0)+' 份</p>每種限一隻，不可轉賣。飼料單份 4 元，三份 10 元。先想想日後照顧的費用。',[...choices,['寵物與換裝 P',wardrobe]])
 }
 function care(p,meal){
  const key=meal?'meal':'play'
@@ -75,21 +110,22 @@ function care(p,meal){
  p.xp++
  const now=petRank(p)
  change((meal?'餵食':'陪玩')+companions[p.id][0],0,meal?2:3,0,0,'親密度 +1。'+(now>before?'升至 Lv.'+now+'，解鎖'+petGear[now]+'！':'每天餵食、陪玩各一次。'))
- wardrobe(now>before?'升級成功！Lv.'+now+'・新配件 '+petGear[now]:'親密度 +1')
+ wardrobe(now>before?'升級成功！Lv.'+now+'・'+families[p.id][now-1]+'・新配件 '+petGear[now]:'親密度 +1')
 }
 function wardrobe(message=''){
  const p=buddy(),r=p&&petRank(p)
  let body='<div class="note">小栗 Lv.'+rank()+'・'+hats[s.hat||0]+'　飼料 '+(s.feed||0)+' 份</div>'
  const actions=[]
  if(p){
-  body+='<div class="petCard">'+art(petPicture(p.id,p.gear))+'<b>'+companions[p.id][0]+' Lv.'+r+'</b><br>親密度 '+p.xp+(r===3?'・最高等級':' / '+(r===1?2:5)+'・下級解鎖'+petGear[r+1])+'</div>'
+  body+='<div class="petCard">'+art(petPicture(p.id,p.gear,petRank(p)))+'<b>'+companions[p.id][0]+' Lv.'+r+'・'+families[p.id][r-1]+'</b><br>親密度 '+p.xp+(r===3?'・最高等級':' / '+(r===1?2:5)+'・下級解鎖'+petGear[r+1])+'</div>'
+  body+=growth(p)
   if(typeof message==='string'&&message)body+='<div class="notice">'+message+'</div>'
   actions.push(['餵食',()=>care(p,true),p.meal===s.day?'今天餵過了':!s.feed?'請到毛球寵物店買飼料':'飼料 −1・親密度 +1・心情 '+moodEffect(2),p.meal===s.day||!s.feed],
    ['陪牠玩',()=>care(p,false),p.play===s.day?'今天玩過了':'親密度 +1・心情 '+moodEffect(3),p.play===s.day],
    ['寵物換裝・'+petGear[p.gear],()=>dress(p),'按親密度等級免費解鎖'])
  }
  actions.push(['主角換裝・'+hats[s.hat||0],()=>dress(null),'通過校園升級考可解鎖更多配件'])
- for(const animal of s.petList||[])actions.push([art(petPicture(animal.id,animal.gear))+companions[animal.id][0]+' Lv.'+petRank(animal),()=>{
+ for(const animal of s.petList||[])actions.push([art(petPicture(animal.id,animal.gear,petRank(animal)))+companions[animal.id][0]+' Lv.'+petRank(animal),()=>{
   s.follow=animal===p?null:animal.id;render();wardrobe()
  },animal===p?'跟隨中・點此留在家裡':'帶牠一起出門'])
  actions.push(['前往毛球寵物店',()=>go(petShop),'放學後可買寵物和飼料'])
@@ -97,7 +133,7 @@ function wardrobe(message=''){
 }
 function dress(p){
  const level=p?petRank(p):rank()
- show(p?'寵物換裝':'主角換裝','免費配件・目前 Lv.'+level,(p?petGear:hats).map((name,i)=>[art(p?petPicture(p.id,i):hatArt[i])+name,()=>{
+ show(p?'寵物換裝':'主角換裝',growth(p)+'免費配件・目前 Lv.'+level,(p?petGear:hats).map((name,i)=>[art(p?petPicture(p.id,i,petRank(p)):hatArt[i])+name,()=>{
   if(i>level)return
   if(p)p.gear=i;else s.hat=i
   render();wardrobe()
@@ -107,7 +143,9 @@ let trail=[],lastBuddy
 function renderBuddy(){
  const p=buddy()
  if(lastBuddy!==p?.id){trail=[];lastBuddy=p?.id}
- $('buddy').innerHTML=p?art(petPicture(p.id,p.gear)):''
+ $('outfit').innerHTML=uniform(rank())
+ $('buddy').className=p?'stage'+petRank(p):''
+ $('buddy').innerHTML=p?art(petPicture(p.id,p.gear,petRank(p))):''
  $('hat').innerHTML=s.hat?'<span class="hat'+s.hat+'">'+art(hatArt[s.hat])+'</span>':''
 }
 function followBuddy(){
@@ -118,7 +156,7 @@ function followBuddy(){
   const start=[[48,6],[-48,6],[0,44],[0,-44]].map(([x,y])=>[s.x+x,s.y+y]).find(p=>openAt(p)&&clearLine(here,p))
   trail.push(start||here,here)
  }else if(distance(last,here)>1)trail.push(here)
- let left=49,pos=here
+ let left=buddy()&&petRank(buddy())===3?59:49,pos=here
  for(let j=trail.length-2;j>=0;j--){
   const a=trail[j],b=trail[j+1],d=distance(a,b)
   if(d>=left){
@@ -128,4 +166,26 @@ function followBuddy(){
   left-=d;pos=a
  }
  $('buddy').style.transform='translate3d('+pos[0]+'px,'+pos[1]+'px,0)'
+}
+const suits=['','薄荷綠上衣','藍色斜背包','橘紅冒險披風','金邊星光斗篷']
+function uniform(level){
+ if(level===1)return ''
+ const color=['','','#338ce4','#df542b','#703fb8'][level]
+ const cape=level<3?'':'<path d="M30 74Q11 85 0 109L31 104 50 90 68 104 100 109Q86 81 70 74Z" fill="'+color+'" stroke="'+(level===4?'#ffcf45':'#723027')+'" stroke-width="5"/>'
+ return '<svg class="uniform" viewBox="0 0 100 130" stroke="#482a26" stroke-width="3" stroke-linejoin="round">'+cape+
+ '<path d="M30 73L16 86 26 92 33 87 31 100H70L67 87 75 92 84 86 70 73Q50 87 30 73Z" fill="'+color+'"/>'+
+ (level===2?'<path d="M32 73L63 96" stroke="#ffdf8c" stroke-width="6"/><rect x="49" y="85" width="26" height="18" rx="5" fill="#f4ad46"/>':'<path d="M28 74Q50 86 72 74L50 95Z" fill="#ffdc65"/>')+
+ (level===4?'<path fill="#fff087" d="M50 72L55 81 67 82 58 90 60 101 50 96 40 101 42 90 33 82 45 81Z"/><g class="spark" fill="#ffcf33" stroke="#fff7b0"><path d="M3 19L7 31 16 35 7 39 3 51-1 39-10 35-1 31Z M95 46L99 56 108 60 99 64 95 74 91 64 82 60 91 56Z"/></g>':'')+'</svg>'
+}
+function growth(p=null){
+ const r=p?(p.xp<0?0:petRank(p)):rank(),labels=p?['',...families[p.id].slice(0,3)]:suits
+ return '<div class="growth">'+labels.slice(1).map((label,j)=>{
+  const level=j+1
+  const icon=p?art(petPicture(p.id,0,level)):'<span class="model"><img alt="" src="kid.svg">'+uniform(level)+'</span>'
+  return '<div class="'+(r===level?'current':'')+'">'+icon+'<small>Lv.'+level+(r===level?' ✓':'')+'<br>'+label+'</small></div>'
+ }).join('')+'</div>'
+}
+function petBadge(level){
+ if(level===1)return ''
+ return '<path d="M13 34Q25 39 37 34L37 39Q25 43 13 39Z" fill="'+(level===2?'#119c9a':'#9550dc')+'"/>'+(level===2?'<circle cx="25" cy="40" r="4" fill="#ffdc50"/>':'<path d="M25 32L28 37 34 37 30 41 31 47 25 44 19 47 20 41 16 37 22 37Z" fill="#ffdb35"/>')
 }

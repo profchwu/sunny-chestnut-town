@@ -136,7 +136,7 @@ pending='';box.close()
 }
 function settle(){
 s.phase='night'
-if(s.day%7===0)change('銀行結息',demandYield(s.bank),0,0,0,'每滿 20 元存款，領 1 元現金。這是遊戲規則。')
+if(s.day%7===0)change('銀行結息',demandYield(s.bank),0,0,0,'活存 '+s.bank+' 元 × 5%，捨去小數後領 '+demandYield(s.bank)+' 元利息。定存另計。')
 releaseTerm()
 s.days.push({value:total(),text:balance(),mood:s.mood,learn:s.learn,energy:s.energy})
 render();night()
@@ -164,6 +164,8 @@ offer('提領 '+n+' 元活存','存款 −'+n,n,0,0,0,'領出自己的錢，淨�
 }
 if(!s.debt)offer('借 20 元','欠款 +22，淨資產 −2',20,0,0,0,'多了 20 元現金，也要還 22 元。先留好還款的錢。',()=>s.debt=22,needs(3))
 else offer('還清 22 元','欠款 −22',-22,0,0,0,'還款後欠款歸零，借款時已算入費用。',()=>s.debt=0)
+offer('存入 20 元活存','存款 +20',-20,0,0,0,'下次結息時，這 20 元可多領 1 元利息。',()=>s.bank+=20)
+offer('提領 20 元活存','存款 −20',20,0,0,0,'領出自己的錢，淨資產不變。',()=>s.bank-=20,s.bank<20?'存款不足':'')
 }
 if(i===3){
 intro+='<p>持有 '+s.units+' 份，每份今天 '+price()+' 元。花價每天會漲或跌，可能虧錢。結局按最後一天價格計算。</p>每天限交易一次，遊戲價格為預設。'
@@ -283,7 +285,7 @@ function releaseTerm(){
  if(!s.term||s.term.due>s.day)return
  const principal=lockedCash(),interest=termYield(principal)
  delete s.term
- change('定存到期',principal+interest,0,0,0,'本金 '+principal+' 元轉回現金，實際賺到 '+interest+' 元利息。')
+ change('定存到期',principal+interest,0,0,0,'本金 '+principal+' 元轉回現金，另領利息 '+interest+' 元（5 天共 10%）。淨資產只增加利息。')
 }
 
 setupRoads()

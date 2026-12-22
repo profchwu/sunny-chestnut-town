@@ -299,7 +299,7 @@ function academy(){
  const p=schoolPoints(),next=ranks[rank()+1],actions=[]
  if(next)actions.push(['參加 Level '+(rank()+1)+' 升級考',()=>exam(0,[]),p<next[1]?'還差 '+(next[1]-p)+' 點校園知識':'免費，可重考，不計入前後測',p<next[1]])
  actions.push(['前往橡果學校',()=>go(0),'每天上學 +1 點，放學後圖書室閱讀 +2 點'])
- show('我的升級進度',levelPanel()+ranks.slice(1).map(([name,n,what],j)=>'<p><b>Level '+(j+1)+'・'+name+'</b>　'+(j<rank()?'已解鎖':n+' 點＋通過升級考')+'<br>'+what+'</p>').join('')+'<small>校園知識只計算上學與校內閱讀。升級考為自編練習，不影響前後測。原有持股與花田可賣出，還款不受等級限制。</small>',actions)
+ show('我的升級進度',growth()+levelPanel()+ranks.slice(1).map(([name,n,what],j)=>'<p><b>Level '+(j+1)+'・'+name+'</b>　'+(j<rank()?'已解鎖':n+' 點＋通過升級考')+'<br>'+what+'</p>').join('')+'<small>校園知識只計算上學與校內閱讀。升級考為自編練習，不影響前後測。原有持股與花田可賣出，還款不受等級限制。</small>',actions)
 }
 function exam(index,answers){
  const target=rank()+1,next=ranks[target]
@@ -310,7 +310,7 @@ function exam(index,answers){
   if(passed){s.level=target;change('升級至 Level '+target,0,0,0,0,'已解鎖'+next[2]);pending=''}
   const why=qs.map(([q,a,b,k,note],i)=>'<p>'+(answers[i]===k?'✓ ':'再想想・')+q+'<br><b>'+[a,b][k]+'</b>　'+note+'</p>').join('')
   const links=target===2?['打開任務板',board]:target===3?['前往花田投資',()=>go(3)]:['前往星光股市',()=>go(8)]
-  return show(passed?'升級成功！Level '+target+'・'+next[0]:'再試一次', '<b>答對 '+points+' / 3 題</b>'+(passed?'<div class="notice"><b>現在可以做什麼？</b><p>'+next[2]+'</p></div>':'<p>答對兩題即可升級，重考不扣錢。</p>')+levelPanel()+why,[passed?links:['重新挑戰',()=>exam(0,[])],['查看全部等級',academy]])
+  return show(passed?'升級成功！Level '+target+'・'+next[0]:'再試一次', '<b>答對 '+points+' / 3 題</b>'+(passed?growth()+'<div class="notice"><b>現在可以做什麼？</b><p>'+next[2]+'</p></div>':'<p>答對兩題即可升級，重考不扣錢。</p>')+levelPanel()+why,[passed?links:['重新挑戰',()=>exam(0,[])],['查看全部等級',academy]])
  }
  const [q,a,b]=qs[index]
  show('Level '+target+' 升級考・'+(index+1)+' / 3','<p>'+q+'</p><small>自編練習，答對 2 題即可升級。離開後從本次第一題重考。</small>',[a,b,'不知道'].map((label,i)=>[label,()=>exam(index+1,[...answers,i])]))

@@ -49,7 +49,8 @@ header,footer{position:static;flex-wrap:wrap;justify-content:center;padding:0 1v
 #world{width:3840px;height:2560px;transform-origin:0 0;position:absolute;will-change:transform}
 #kid{position:absolute;pointer-events:none;width:0;height:0}
 #kid img{position:absolute;bottom:-5px;left:-25px;width:50px;scale:var(--face,1) 1;filter:drop-shadow(0 1px 2px #74422466)}
-#kid.moving img{animation:stride .26s linear infinite;transform-origin:50% 95%}
+#kid .rig{position:absolute;display:block;transform-origin:0 0}
+#kid.moving .rig{animation:stride .26s linear infinite}
 @keyframes stride{0%,100%{transform:rotate(-5deg)}25%,75%{transform:translateY(-4px)}50%{transform:rotate(5deg)}}
 #spots button{scale:var(--unit);translate:-50% -50%;margin-top:-64px}
 #enter,#zoom{position:absolute;z-index:1}
@@ -210,4 +211,19 @@ dialog button:has(.itemArt){display:flow-root}
  .townPreview{display:block;position:relative;aspect-ratio:1.5;margin:.8em 0;background:var(--map) center/100% 100%;border-radius:12px}
  .townPreview i{position:absolute;width:16px;height:16px;translate:-50% -50%;background:#cf2926;border:3px solid white;box-shadow:0 0 0 2px #612516;border-radius:50%}
 }
+#outfit .uniform{position:absolute;bottom:-5px;width:calc(var(--person)*.77);height:var(--person);left:calc(var(--person)*-.385);scale:var(--face,1) 1}
+.uniform,#buddy svg,.growth svg,.petCard svg{overflow:visible}
+.spark{animation:twinkle 1.4s infinite alternate}
+@keyframes twinkle{to{opacity:.48}}
+#buddy{transform-origin:50% 100%}
+#buddy.stage1 .itemArt{scale:.97}
+#buddy.stage3 .itemArt{scale:1.24;filter:drop-shadow(0 0 4px #fff39d)}
+#buddy.stage3:before{content:"";position:absolute;inset:77% -12% -8%;background:#fff5a5a8;border:2px solid #f2ba2f;border-radius:50%;box-shadow:0 0 8px #ffe353}
+.growth{display:flex;gap:.3em;margin:1em 0;text-align:center}
+.growth>div{flex:1;min-width:0;padding:.5em .15em;border-radius:.75em;border:2px solid #decda3;background:#f7ebcc;overflow-wrap:anywhere}
+.growth .current{background:#d4f5df;border-color:#1f7956;color:#174f35}
+.model,.growth .itemArt{float:none;position:relative;display:block;width:min(96%,74px);height:76px;margin:0 auto}
+.model img,.model .uniform{position:absolute;inset:0;width:100%;height:100%}
+.growth .itemArt{width:62%;max-width:76px}
+.growth small{opacity:1}
 
