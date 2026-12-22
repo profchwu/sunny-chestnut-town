@@ -26,7 +26,7 @@ function render(){
 trackLedger()
 $('paper').innerHTML='<small>晴栗日報 N・第 '+s.day+' 天</small>'+edition()[0]
 save()
-$('hud').innerHTML=`<div class="plate date">${icon(0)}<div><small>晴栗鎮${key.endsWith('-demo')?'試玩':''} · ${s.phase==='school'?'早晨':'放學後'}</small>第 <b class="big">${s.day}</b> / 14 天</div></div>
+$('hud').innerHTML=`<button class="plate date" onclick="academy()" title="查看等級與升級考">${icon(0)}<div><small>晴栗鎮${key.endsWith('-demo')?'試玩':''} · ${s.phase==='school'?'早晨':'放學後'}</small>第 <b class="big">${s.day}</b> / 14 天 · Lv.${rank()}</div></button>
 <div class="plate stats">${['現金','存款','心情','知識','體力'].map((t,i)=>`<div class="stat">${icon(i+1)}<div><small>${t}</small><b class="big">${[s.cash,s.bank,s.mood,s.learn,s.energy+'/5'][i]}</b></div></div>`).join('')}</div>
 <button onclick="menu()" aria-label="選單">${icon(9)}</button>`
 $('spots').innerHTML=pins()
@@ -37,7 +37,7 @@ $('tools').innerHTML=['地圖 M','背包 B','手帳 J','任務 K'].map((t,i)=>`<
 }
 // Format text nodes only. Preserve SVG paths, attributes and arithmetic in quiz questions.
 function effects(html){
- return html.split(/(<[^>]+>)/g).map(part=>part.startsWith('<')?part:part.replace(/(現金|知識|體力|心情|存款|欠款|房產|薪水|持股|持有份數|淨資產|香腸|今日淨變化|比出發時|市值變化|較昨日)(最多)?\s*([+−-]\d+|0(?![\d/]))(\s*[元股根])?/g,
+ return html.split(/(<[^>]+>)/g).map(part=>part.startsWith('<')?part:part.replace(/(?:跑腿費|完成可得|回收可得|交件領|限時獎金|答對可賺|已領取|加薪|工作可賺)\s*\d+ 元|\d+ 元跑腿費/g,v=>'<strong class="effect gain">'+v+'</strong>').replace(/(現金|知識|體力|心情|存款|欠款|房產|薪水|持股|持有份數|淨資產|香腸|今日淨變化|比出發時|市值變化|較昨日)(最多)?\s*([+−-]\d+|0(?![\d/]))(\s*[元股根])?/g,
  (whole,stat,max,n)=>{const style=n==='0'?'flat':n.startsWith('+')?'gain':'loss'
  return '<strong class="effect '+style+'">'+whole+'</strong>'
  })).join('')
@@ -71,7 +71,7 @@ function show(title,body,actions=[],lock=false){
 stopWalk();box.classList?.remove('wide');locked=lock
 const notice=pending&&!body.includes(pending)?'<div class="notice" role="status">'+pending+'</div>':''
 pending=''
-box.innerHTML=(lock&&!title.includes('晚安晴栗鎮')&&!title.includes('旅程完成')?'':'<button class="close" aria-label="關閉視窗，返回" onclick="hideInfo()">關閉 ×</button>')+'<h2 id="title">'+title+'</h2>'+effects(notice+body)
+box.innerHTML=(lock&&!title.includes('晚安晴栗鎮')&&!title.includes('旅程完成')?'':'<button class="close" aria-label="關閉視窗，返回" onclick="hideInfo()">關閉 ×</button>')+'<h2 id="title">'+title+'</h2>'+storeStrip(title)+effects(notice+body)
 actions.forEach(([label,fn,hint='',disabled=false,go=false])=>{
 let b=document.createElement('button');b.innerHTML=effects(label+(hint?'<small>'+hint+'</small>':''));b.disabled=disabled;b.onclick=fn;if(go)b.className='go';box.append(b)
 })
@@ -91,8 +91,8 @@ pending=s.log.at(-1).detail
 render()
 }
 function feedback(){
-let a=s.log.at(-1)
-show(a.label,'<div class="notice" role="status">'+a.detail+'</div><p>'+a.why+'</p>'+balance()+'<br>'+statusLine(),[['繼續探索',closeBox,'',false,true]])
+let a=s.log.at(-1),ready=ranks[rank()+1]&&schoolPoints()>=ranks[rank()+1][1]
+show(a.label,'<div class="notice" role="status">'+a.detail+'</div><p>'+a.why+'</p>'+balance()+'<br>'+statusLine(),[['繼續探索',closeBox,'',false,true],...(ready?[[`挑戰 Level ${rank()+1} 升級考`,academy,'校園知識已達標，答對 2 題就能升級']]:[])])
 }
 function eventDay(){
 let [d,title,story,...options]=events[s.day-1]
@@ -108,6 +108,7 @@ if(i!==0)return show('先去上學','放學後就可以到「'+places[i]+'」活
 if(!s.pre.length){s.phase='pre';render();return test()}
 s.phase='event';change('上學與零用錢',20,0,1,-1);return eventDay()
 }
+if(i>=firstMart)return miniMart(i)
 if(i>=firstBin)return searchBin(i)
 if(i>=firstHome)return houseOffer(i)
 if(i===10||i===11)return riskShop(i)
@@ -138,6 +139,7 @@ function offer(label,hint,c,m,k,e,why,fn=()=>{},blocked=''){
 let error=blocked||(s.cash+c<0?'現金不足':s.energy+e<0?'體力不足':'')
 actions.push([label,()=>{fn();change(label,c,m,k,e,why);feedback()},hint+'　'+[c?'現金 '+delta(c):'',m?'心情 '+moodEffect(m):'',k?'知識 '+delta(k):'',e?'體力 '+energyEffect(e):''].filter(Boolean).join('・')+(error?'（'+error+'）':''),!!error])
 }
+if(i===0)intro+=levelPanel()+'<button onclick="academy()">查看等級與升級考</button>'
 if(i===0||i===5){
 let label=i?'溪邊散步':'圖書室閱讀'
 offer(label,'免費，每天一次',0,i?6:1,i?0:2,-1,i?'不用花錢也可以放鬆。':'讀書可以累積知識，也需要安排休息。',()=>{},s.log.some(a=>a.day===s.day&&a.label===label)?'今天已完成':'')
@@ -152,13 +154,13 @@ for(let n of [10,50]){
 offer('存入 '+n+' 元','存款 +'+n,-n,0,0,0,'錢換了位置，淨資產不變。',()=>s.bank+=n)
 offer('提領 '+n+' 元','存款 −'+n,n,0,0,0,'領出自己的錢，淨資產不變。',()=>s.bank-=n,s.bank<n?'存款不足':'')
 }
-if(!s.debt)offer('借 20 元','欠款 +22，淨資產 −2',20,0,0,0,'多了 20 元現金，也要還 22 元。先留好還款的錢。',()=>s.debt=22)
+if(!s.debt)offer('借 20 元','欠款 +22，淨資產 −2',20,0,0,0,'多了 20 元現金，也要還 22 元。先留好還款的錢。',()=>s.debt=22,needs(3))
 else offer('還清 22 元','欠款 −22',-22,0,0,0,'還款後欠款歸零，借款時已算入費用。',()=>s.debt=0)
 }
 if(i===3){
 intro+='<p>持有 '+s.units+' 份，每份今天 '+price()+' 元。花價每天會漲或跌，可能虧錢。結局按最後一天價格計算。</p>每天限交易一次，遊戲價格為預設。'
 let block=s.traded===s.day?'今天已交易':''
-for(let n of [1,-1])offer(n===1?'買一份':'賣一份','持有份數 '+delta(n),-price()*n,0,0,-1,'今天以市價交易，成交當下淨資產不變。留意明天的花價。',()=>{s.units+=n;s.traded=s.day},block||(n<0&&!s.units?'沒有花田':''))
+for(let n of [1,-1])offer(n===1?'買一份':'賣一份','持有份數 '+delta(n),-price()*n,0,0,-1,'今天以市價交易，成交當下淨資產不變。留意明天的花價。',()=>{s.units+=n;s.traded=s.day},(n>0?needs(3):'')||block||(n<0&&!s.units?'沒有花田':''))
 }
 if(stores[i]){
  shopOffer(i,actions,offer)
@@ -205,7 +207,7 @@ out+='<small>每題答對得一分。相同題目可能因熟悉而進步，不�
 dims.forEach((d,i)=>{
 let list=s.log.filter(a=>a.d===i)
 const actions=[/領薪$|・活動獎金$|^完成.+的委託$/,/^(存入|提領) \d+ 元$/,/^買(?!一份)|^享用/,/^(借 20 元|還清 22 元)$/,/^(賭場|賭香腸|防詐|受騙|買入一股|賣出一股|買一份|賣一份|買入.+ 股|賣出.+ 股)/]
-const other=s.log.filter(a=>a.d==null&&actions[i].test(a.label)&&!(i===2&&/^買入/.test(a.label)))
+const other=s.log.filter(a=>a.d==null&&(a.topic===i||actions[i].test(a.label))&&!(i===2&&/^買入/.test(a.label)))
 out+='<div class="note"><b>'+d+'</b>'
 for(let stage of ['pre','post']){
 let arr=s[stage],qs=quiz.map((q,k)=>k).filter(k=>quiz[k][0]===i)
@@ -217,13 +219,13 @@ if(s.post.length===quiz.length)out+='<details><summary>逐題看解答</summary>
 return out+disclaimer
 }
 function ending(){
-show('晴栗鎮・14 天旅程完成','<div class="note">'+balance()+ownedList()+'<br>比出發時 '+delta(total()-100)+' 元<br>'+statusLine()+'</div>'+(s.debt?'還有欠款，已從淨資產扣除。':'目前沒有欠款。')+report()+'<h3>每日選擇與資產</h3>'+income()+marketPanel()+diary(),[['重新遊玩',restart]],true)
+show('晴栗鎮・14 天旅程完成','<div class="note">'+balance()+ownedList()+'<br>比出發時 '+delta(total()-100)+' 元<br>'+statusLine()+'</div>'+levelPanel()+(s.debt?'還有欠款，已從淨資產扣除。':'目前沒有欠款。')+report()+'<h3>每日選擇與資產</h3>'+income()+marketPanel()+diary(),[['重新遊玩',restart]],true)
 }
 function restart(){
 show('確定重新開始？','本機這一輪的選擇和測驗紀錄會被清除。',[['保留進度',()=>s.phase==='end'?ending():box.close()],['清除紀錄並重玩',()=>{s=fresh();render();box.close()}]],true)
 }
 function menu(){
-show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。小熊玩具店在學校南邊，購買後按 B 玩玩具。地圖下方可找住宅和垃圾桶。紫色骰子屋和香腸攤提供虛擬風險體驗。被汽車或腳踏車撞到會扣體力 1、心情 5。H 自動回家睡覺、K 接任務、N 看新聞、M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
+show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。小熊玩具店在學校南邊，購買後按 B 玩玩具。地圖下方可找住宅和垃圾桶。紫色骰子屋和香腸攤提供虛擬風險體驗。被汽車或腳踏車撞到會扣體力 1、心情 5。按 L 查看等級與升級考，K 任務板每天都有可能賺錢或賠錢的理財任務。H 自動回家睡覺、K 接任務、N 看新聞、M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
 }
 setupRoads()
 render()

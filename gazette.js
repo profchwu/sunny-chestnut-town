@@ -52,7 +52,7 @@ function exchange(){
  const actions=[]
  firms.forEach((name,i)=>{
   for(const n of [1,-1]){
-   const disabled=n===1?(s.cash<quote(i)?'現金不足':s.day===14?'最後一天停止買入':''):!shares(i)?'沒有持股':''
+   const disabled=n===1?needs(4)||(s.cash<quote(i)?'現金不足':s.day===14?'最後一天停止買入':''):!shares(i)?'沒有持股':''
    actions.push([(n===1?'買入':'賣出')+'一股'+name,()=>trade(i,n),disabled||'現金 '+delta(-n*quote(i))+' 元，持股 '+delta(n)+' 股',!!disabled])
   }
  })
@@ -61,7 +61,7 @@ function exchange(){
 function trade(i,n){
  if(!atShop(8)||s.phase!=='free'||![0,1].includes(i)||![1,-1].includes(n))return
  const p=quote(i)
- if((n===1&&(s.cash<p||s.day===14))||(n===-1&&!shares(i)))return
+ if((n===1&&(needs(4)||s.cash<p||s.day===14))||(n===-1&&!shares(i)))return
  s.stocks??=[0,0];s.stocks[i]+=n
  change((n===1?'買入':'賣出')+firms[i]+' 1 股（'+p+' 元）',-n*p,0,0,0,'交易時等值交換，股價變化才會影響持股價值。')
  exchange()

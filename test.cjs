@@ -11,7 +11,7 @@ let a=boot()
 a.run('visit(0)');for(let n=0;n<10;n++){a=boot();a.click(3)}
 a=boot();a.click(0);a.run('visit(1)');a.click(0);a.run('assert.equal(total(),110);visit(2)');a.click(0);a.run('assert.equal(total(),105);visit(4)');a.click(0);a=boot();a.click(0);a.run("assert.equal(s.day,2);assert.equal(s.energy,5)")
 console.log('PASS day 1')
-a.run('visit(0)');a.click(0);a.run('visit(1)');a.click(4);a.run('assert.equal(s.debt,22);assert.equal(total(),123);visit(1)');a.click(4)
+a.run('visit(0)');a.click(0);a.run('s.level=4;visit(1)');a.click(4);a.run('assert.equal(s.debt,22);assert.equal(total(),123);visit(1)');a.click(4)
 a.run('assert.equal(total(),123);assert.equal(s.debt,0);visit(1)');a.click(1);a.run('assert.equal(s.bank,0);assert.equal(s.cash,123);visit(1)');a.click(2)
 a.run('tool(1)');a.click(0);a.run('assert.equal(s.bag.length,0)');a.run('visit(3)');a.click(0);a.run('assert.equal(total(),123);visit(3)');assert.ok(a.modal.buttons[0].disabled)
 a.run('visit(4)');a.click(0);a.click(0);a.run('assert.equal(total(),129);visit(0)');a.click(0);a.run('visit(3)');a.click(1);a.run('assert.equal(total(),149);assert.equal(s.units,0)')
@@ -118,7 +118,7 @@ for(let interval of [16,250,1000]){
 `)
 console.log('PASS timed navigation across the river at 16, 250 and 1000 ms per frame')
 a=boot()
-a.run("s=fresh();s.phase='free';visit(6)")
+a.run("s=fresh();s.level=4;s.phase='free';visit(6)")
 a.click(0);a.click(0);a.click(0);a=boot()
 a.run("assert.equal(s.shift.picks.length,1);jobIntro(6)")
 a.click(4);a.run('assert.equal(s.cash,100);assert.equal(s.energy,5)')
@@ -132,7 +132,7 @@ a.click(0);a.click(0);a=boot()
 a.run("assert.equal(s.learn,7);assert.equal(s.read.length,6);assert.equal(s.cash,108)")
 console.log('PASS restaurant discount, pay once, resume order, six readings')
 for(let day=1;day<=14;day++){
- a.run(`s=fresh();s.day=${day};s.phase='free';visit(edition()[4]||6);flash(edition()[4]||6)`)
+ a.run(`s=fresh();s.level=4;s.day=${day};s.phase='free';visit(edition()[4]||6);flash(edition()[4]||6)`)
  a.click(2);a.click(0);a.click((day-1)%2)
  a.run("flash(edition()[4]||6);assert.equal(s.cash,105);assert.equal(wages(),5)")
  for(let i of [6,7,1]){
@@ -156,7 +156,7 @@ for(let day=1;day<=14;day++){
  a.run("assert.equal(wages(),48+(edition()[4]?edition()[5]:0));assert.equal(s.cash,100+wages())")
 }
 console.log('PASS 14 news events, no duplicate bonuses, all 42 work orders and pay rates')
-a.run("s=fresh();s.phase='free';visit(8)")
+a.run("s=fresh();s.level=4;s.phase='free';visit(8)")
 a.click(0);a.click(2);a=boot()
 a.run("assert.equal(s.cash,55);assert.equal(total(),100);assert.equal(portfolio(),45);settle()")
 a.click(0)
@@ -196,7 +196,7 @@ a.click(1);a=boot();a.run('assert.equal(total(),82);tool(1)');a.click(0)
 a.run("assert.equal(s.learn,1);assert.equal(s.mood,74);tool(1)");assert.ok(a.modal.buttons[0].disabled)
 a.run("s.day++;tool(1)");a.click(0);a.run("assert.equal(s.learn,2);visit(9)");assert.ok(a.modal.buttons[1].disabled)
 a.run("s.cash=0;visit(9)");assert.ok(a.modal.buttons.slice(0,4).every(b=>b.disabled))
-a.run("s.cash=100;visit(1)");a.click(0);a.run('visit(1)');a.click(4);a.run('visit(8)');a.click(0)
+a.run("s.level=4;s.cash=100;visit(1)");a.click(0);a.run('visit(1)');a.click(4);a.run('visit(8)');a.click(0)
 a.run("for(let label of ['存入 10 元','借 20 元','買入果園食品','買拼圖方塊'])assert.ok(report().includes(label))")
 console.log('PASS toy purchase, ownership, next-day reuse and activity feedback')
 a.run(`
@@ -213,7 +213,7 @@ s=fresh();s.phase='free';visit(12)
 `)
 a.click(0);a=boot()
 a.run("assert.equal(s.cash,10);assert.equal(propertyValue(),90);assert.equal(total(),100);visit(12)")
-a.click(0);a.run("assert.equal(s.mood,76);visit(firstBin)")
+a.click(0);a.run("assert.equal(s.mood,76);Math.random=()=>.1;visit(firstBin)")
 a.click(0);a=boot();a.run("assert.equal(s.scraps.length,1);visit(firstBin)")
 assert.ok(a.modal.buttons[0].disabled)
 a.run("tool(1)");a.click(0);a.run("assert.ok(s.cash>10&&s.cash<=13);assert.equal(s.scraps.length,0)")
@@ -263,4 +263,41 @@ assert.equal(s.energy,0);assert.equal(s.mood,0)
 box.close();s.mood=70;trafficHit(actors.find(a=>a.kind==='pet'));assert.equal(s.mood,70)
 `)
 console.log('PASS car and bicycle impacts in both directions, contact guard, stat floors and harmless pets')
+for(let i=0;i<2;i++){
+ a.run("s=fresh();s.phase='free';s.energy=2;visit(firstMart+"+i+")")
+ a.click(3);a.run("assert.equal(s.energy,5);assert.equal(s.cash,"+(88-i)+")")
+}
+for(let day=1;day<=14;day++){
+ const results=[]
+ for(let j=0;j<2;j++){
+  a.run("s=fresh();s.level=4;s.phase='free';s.day="+day+";render();dailyChallenge()")
+  a.click(j);results.push(a.run("assert.equal(s.challengeDay,s.day);assert.match(challengeCard(),/已完成/);s.cash"))
+ }
+ assert.ok(Math.min(...results)<100&&Math.max(...results)>100)
+}
+for(let [roll,key,value] of [[.55,'cash',105],[.8,'mood',64],[.99,'energy',4]]){
+ a.run("s=fresh();s.phase='free';Math.random=()=>"+roll+";visit(firstBin)");a.click(0)
+ a.run("assert.equal(s."+key+","+value+")")
+}
+a.run("board()");assert.ok(a.modal.buttons.some(b=>b.html.includes('effect gain')&&b.html.includes('跑腿費')))
+console.log('PASS both convenience stores, 28 daily profit/loss decisions, surprise rewards and penalties, large fees')
+a.run("s=fresh();s.phase='free';s.learn=99;academy()");assert.ok(a.modal.buttons[0].disabled)
+a.run("visit(1)");assert.ok(a.modal.buttons[4].disabled)
+a.run("visit(3)");assert.ok(a.modal.buttons[0].disabled)
+a.run("visit(8);trade(0,1);assert.equal(portfolio(),0);assert.equal(rank(),1);change('上學與零用錢',0,0,1);academy()")
+a.click(0);a.click(2);a.click(2);a.click(2)
+a.run("assert.equal(rank(),1)");a.click(0);a.click(0);a.click(1);a.click(2)
+assert.match(a.modal.html,/升級成功.*每日理財任務/)
+a=boot();a.run("assert.equal(rank(),2);assert.equal(s.post.length,0);academy()")
+assert.ok(a.modal.buttons[0].disabled)
+for(let target=3;target<=4;target++){
+ a.run("while(schoolPoints()<ranks["+target+"][1])change('圖書室閱讀',0,0,2);academy()")
+ a.click(0)
+ for(let j=0;j<3;j++)a.click(a.run('exams['+target+']['+j+'][3]'))
+ a.run('assert.equal(rank(),'+target+')')
+ assert.match(a.modal.html,/現在可以做什麼/)
+}
+a=boot();a.run("assert.equal(rank(),4);analyst()");a.click(1)
+a.run("assert.equal(s.cash,108);visit(8)");a.click(0);a.run("assert.ok(portfolio()>0)")
+console.log('PASS gates, school points, 1/4/8 thresholds, retries, 2/3 pass, level unlocks and persistence')
 

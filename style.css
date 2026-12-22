@@ -145,4 +145,13 @@ dialog button:disabled:has(.effect){opacity:.8}
 @keyframes reveal{from{transform:translateY(5px);opacity:.3}}
 /* Leave room for the player's head, including when zoomed out. */
 #spots button:not(.bin){margin-top:calc(-75px - 28px * var(--unit))}
+.shopStrip{display:flex;align-items:center;gap:.8em;border-radius:14px;background:var(--brand);color:white;padding:.6em .85em;box-shadow:inset 0 -5px #0002;margin:.5em 0 .9em}
+.shopStrip svg{flex:none;width:98px;height:62px}
+.shopStrip b{font-size:1.12em}
+.shopStrip small{color:white;opacity:1}
+svg.grillArt{display:block;width:100%;height:auto;border-radius:14px}
+dialog small:has(.effect){opacity:1}
+button.plate.date{padding:.42em .65em;text-align:left}
+button.plate.date:hover{color:#fff;background:#235949}
+@media(max-width:750px){button.plate.date{font-size:12px;white-space:normal;line-height:1.15}}
 

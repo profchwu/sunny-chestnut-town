@@ -154,7 +154,7 @@ function mapView(){
  box.classList.add('wide')
 }
 function pins(atlas=false){
- return places.map((p,i)=>i>=firstHome&&atlas?'':i>=firstBin?binPin(i):'<button class="'+(i===(s.phase==='school'?0:4)?'go':'')+'" style="left:'+gates[i][0]/38.4+'%;top:'+gates[i][1]/25.6+'%" onclick="go('+i+')" >'+p+(i>=firstHome?(s.houses?.includes(i)?'・自有':'・售 '+homes[i-firstHome][2]):'')+'</button>').join('')
+ return places.map((p,i)=>i>=firstHome&&i<firstMart&&atlas?'':i>=firstBin&&i<firstMart?binPin(i):'<button class="'+(i===(s.phase==='school'?0:4)?'go':'')+'" style="left:'+gates[i][0]/38.4+'%;top:'+gates[i][1]/25.6+'%" onclick="go('+i+')" >'+p+(i>=firstHome&&i<firstBin?(s.houses?.includes(i)?'・自有':'・售 '+homes[i-firstHome][2]):'')+'</button>').join('')
 }
 function setupRoads(){
  if(s.city&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&!openAt([s.x,s.y]))[s.x,s.y]=accessible([s.x,s.y])
@@ -197,6 +197,7 @@ function setupRoads(){
   }
   if(e.repeat)return
   if(k==='h'&&s.phase==='free')return go(4)
+  if(k==='l')return academy()
   if(k==='k')return board()
   if(k==='n')return newspaper()
   if(k==='f')return near>=0?interact(near):mapView()

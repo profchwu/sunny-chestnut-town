@@ -8,7 +8,7 @@ const blocks=[
  [310,1170,208,182,'rose'],[1180,1110,224,166,'toys'],[2220,1220,244,171,'grill'],
  [1030,1940,194,153,'diner'],[236,2220,162,142,'rose'],[1290,2370,224,186,'home'],
  [1820,2020,206,166,'blue'],[2290,2240,245,208,'casino'],[3330,520,238,190,'home'],
- [3600,1170,172,142,'blue'],[3080,2360,206,184,'rose']]
+ [3600,1170,172,142,'blue'],[3080,2360,206,184,'rose'],[1090,837,214,162,'seven'],[1770,1770,226,160,'family']]
 const bridges=[600,1320,2180]
 const lawns=[[75,760,500,900],[965,1400,1250,1580],[1440,800,1760,930],[1980,1570,2310,1700],
  [200,1540,443,1650],[820,2240,1030,2400],[3010,765,3490,902],[2950,1520,3240,1660],[3560,1860,3790,2060]]
@@ -176,6 +176,49 @@ function paintTown(){
  for(let h of blocks){
   house(h)
   const [x,y,w,hgt,type]=h,Y=y-hgt+18
+  if(type==='seven'||type==='family'){
+   const seven=type==='seven',left=x-w/2,top=y-hgt
+   const tint=seven?'#087c5a':'#166dbe'
+   rect(left-7,top-2,w+14,73,'#fffbdd',8,ink)
+   rect(left-7,top+7,w+14,10,seven?'#f28d21':'#36ae63')
+   rect(left-7,top+49,w+14,12,tint)
+   if(seven)rect(left-7,top+20,w+14,5,'#ce4424')
+   c.save();c.textAlign='center';c.font='900 21px sans-serif';c.fillStyle=tint
+   c.fillText(seven?'7-ELEVEN':'全家便利商店',x,top+45);c.restore()
+   for(let dir of [-1,1]){
+    let X=x+dir*68
+    rect(X-30,y-81,60,53,'#83c9c5',3,ink)
+    for(let row of [0,1]){
+     for(let j=0;j<5;j++)rect(X-25+10*j,y-73+row*20,8,14,['#ffe393','#e86b49','#f9f4d6','#6fab8a','#ffae59'][(j+row)%5],2)
+     rect(X-27,y-59+row*20,54,3,cream)
+    }
+    line(X-26,y-39,X-4,y-77,'#ffffff77',5)
+   }
+   rect(x-26,y-86,52,64,'#295057',3,ink)
+   for(let j of [-23,2])rect(x+j,y-82,21,56,'#b9ebe2',2)
+  }
+  if(type==='grill'){
+   c.save()
+   rect(x-w/2+8,y-113,w-16,41,'#a42d1e',5,ink)
+   c.textAlign='center';c.font='bold 21px sans-serif';c.fillStyle='#ffe492'
+   c.fillText('炭 火 現 烤',x,y-84)
+   for(let side of [-1,1]){
+    const X=x+side*98
+    oval(X,y-63,16,24,'#dc4b24',ink)
+    for(let m=-1;m<=1;m++)line(X-13,y-63+m*9,X+13,y-63+m*9,'#ffb146',3)
+    oval(X,y-16,13,13,'#452d23',ink);oval(X,y-16,6,6,'#b99e81')
+   }
+   rect(x-87,y-76,174,49,'#4a3130',4,ink)
+   for(let j=-78;j<=78;j+=9)line(x+j,y-73,x+j,y-31,'#c58e6d',2)
+   for(let j=-66;j<=66;j+=22){
+    const X=x+j
+    line(X,y-65,X,y-20,'#ffd486',4)
+    rect(X-9,y-73,18,39,'#9c2c13',9,ink)
+    rect(X-6,y-70,8,30,'#ee6c39',4)
+    for(let k=0;k<3;k++)line(X-5,y-60+k*9,X+5,y-65+k*9,'#72241a',2)
+   }
+   c.restore()
+  }
   if(type==='casino'){
    rect(x-26,Y-16,52,52,cream,9,ink)
    for(let [u,v] of [[0,0],[-14,-14],[14,14],[14,-14],[-14,14]])oval(x+u,Y+10+v,5,5,'#bc383f')

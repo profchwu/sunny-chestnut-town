@@ -22,6 +22,10 @@ bins.forEach(([x,y],n)=>{
  gates.push([x,y+38]);places.push('垃圾桶 '+(n+1))
  solids.push([x-38,y-35,x+38,y+26])
 })
+const firstMart=gates.length
+for(let [type,name] of [['seven','7-ELEVEN'],['family','全家便利商店']]){
+ gates.push(blocks.find(b=>b[4]===type).slice(0,2));places.push(name)
+}
 residents.push([880,1210,'抽獎大使','#973953','恭喜中獎！先給我 60 元手續費，馬上領大獎。',60],[1860,880,'假冒客服','#5e447d','你的帳戶快被鎖了！現在交 90 元驗證費，不要告訴別人。',90])
 // Each walking resident has a short stretch of pavement.
 const patrols=[[660,1960,1940,2090],[660,1530,1420,1670],[660,830,740,960],[1400,730,665,860],[2060,790,700,960],[1400,1200,1020,1240],[2060,1500,1480,1530],[2500,1170,1020,1220],[3080,1810,1740,1940],[1400,2040,1880,2090],[660,1190,1060,1230],[2060,1110,1030,1200]]

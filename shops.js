@@ -18,7 +18,9 @@ function merchant(i){
 }
 function jobDone(i){return s.shifts?.[i]===s.day}
 function atShop(i){return distance([s.x,s.y],gates[i])<53}
+const workLevel=i=>i===1?2:i===7?3:1
 function jobStatus(i){
+ if(needs(workLevel(i))&&s.shift?.shop!==i)return needs(workLevel(i))
  const m=stores[i]
  if(jobDone(i))return '今天已領薪'
  if(s.shift?.shop===i)return '工作中・繼續任務'
@@ -38,7 +40,7 @@ function income(){
 }
 function board(){
  const tasks=workplaceIds.map(i=>[places[i]+'・'+stores[i].job,()=>go(i),jobStatus(i)+'　'+district(...gates[i])+'・點選帶路',false,s.shift?.shop===i])
- show('小鎮任務板',income()+'<p>放學後到店找店員接工作。每家每天一次，完成才扣體力、領薪水。</p>'+
+ show('小鎮任務板',levelPanel()+'<button onclick="academy()">等級與升級考</button>'+challengeCard()+'<button onclick="analyst()" '+(needs(4)||s.phase!=='free'||s.analysisDay===s.day?'disabled':'')+'>行情分析員<small>'+(needs(4)||(s.analysisDay===s.day?'已完成':s.phase==='free'?'薪水 +8 元':'放學後開放'))+'</small></button>'+income()+'<p>放學後到店找店員接工作。每家每天一次，完成才扣體力、領薪水。</p>'+
  (s.shift?'<p>進行中　'+places[s.shift.shop]+'・'+stores[s.shift.shop].job+'</p>':'')+
  '<h3>居民委託</h3>'+(errands()||'<small>目前沒有送件。點下方的居民找工作。</small>')+'<h3>店家招募</h3>',
  [...tasks,...[0,2,5,7].map(n=>[residents[n][2]+'・'+residents[n][6],()=>go(gates.length+n),doneToday(n)?'今天已完成':s.jobs?.includes(n)?'已接下・見上方委託':'跑腿費 4 元・點選帶路',doneToday(n)||s.jobs?.includes(n)])])
@@ -60,6 +62,7 @@ function shopOffer(i,actions,offer){
  if(i!==1)actions.unshift(work)
 }
 function jobIntro(i){
+ if(needs(workLevel(i))&&s.shift?.shop!==i)return academy()
  const m=stores[i]
  if(s.phase!=='free'||!atShop(i)||jobDone(i))return board()
  if(s.shift&&s.shift.shop!==i)return show('手上還有工作','先完成或取消「'+stores[s.shift.shop].job+'」，再接另一份。',[['回到原店',()=>go(s.shift.shop)],['取消原工作',()=>cancelShift(i),'不扣體力，不領薪水']])
