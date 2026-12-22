@@ -38,7 +38,7 @@ $('tools').innerHTML=['地圖 M','背包 B','手帳 J','任務 K'].map((t,i)=>`<
 // Format text nodes only. Preserve SVG paths, attributes and arithmetic in quiz questions.
 function effects(html){
  return html.split(/(<[^>]+>)/g).map(part=>part.startsWith('<')?part:part.replace(/(?:跑腿費|完成可得|回收可得|交件領|限時獎金|答對可賺|已領取|加薪|工作可賺)\s*\d+ 元|\d+ 元跑腿費/g,v=>'<strong class="effect gain">'+v+'</strong>').replace(/(現金|知識|體力|心情|存款|欠款|房產|薪水|持股|持有份數|淨資產|香腸|今日淨變化|比出發時|市值變化|較昨日)(最多)?\s*([+−-]\d+|0(?![\d/]))(\s*[元股根])?/g,
- (whole,stat,max,n)=>{const style=n==='0'?'flat':n.startsWith('+')?'gain':'loss'
+ (whole,stat,max,n)=>{const style=n==='0'?'flat':(n.startsWith('+')!==(stat==='欠款'))?'gain':'loss'
  return '<strong class="effect '+style+'">'+whole+'</strong>'
  })).join('')
 }
@@ -96,7 +96,7 @@ show(a.label,'<div class="notice" role="status">'+a.detail+'</div><p>'+a.why+'</
 }
 function eventDay(){
 let [d,title,story,...options]=events[s.day-1]
-show('第 '+s.day+' 天・'+title,'<small>上學完成，已領今日零用錢</small><small>今日快訊・'+special()+'</small><p>'+story+'</p>',options.map(([label,c,m,k,why])=>[label,()=>{
+show('第 '+s.day+' 天・'+title,'<small>上學完成，已領今日零用錢</small><small>今日快訊・'+special()+openingSummary(s.day)+'</small><p>'+story+'</p>',options.map(([label,c,m,k,why])=>[label,()=>{
 s.phase='free';change(label,c,m,k,0,why);Object.assign(s.log.at(-1),{d,title});render();feedback()
 },`現金 ${delta(c)} 元・心情 ${moodEffect(m)}・知識 ${delta(k)}`+(s.cash+c<0?'（現金不足）':''),s.cash+c<0]),true)
 }
@@ -121,9 +121,13 @@ function records(day){return s.log.filter(a=>a.day===day).map(a=>'<p>'+(a.title?
 function night(){
 show('第 '+s.day+' 天・晚安晴栗鎮',bedtime()+'<div class="note">'+balance()+'<br>'+statusLine()+'<br>今日淨變化 '+delta(total()-(s.days.at(-2)?.value??100))+' 元（含花價和股價變化）</div>'+income()+newsStrip()+records(s.day)+(s.day===14?'<p>回看這兩週，哪一筆花費最值得？</p>':'<p>想一想，明天還會做一樣的選擇嗎？</p>')+(s.day===7?report():''),[[s.day===14?'開始後測':'睡到明天',()=>{
 if(s.day===14){s.phase='post';render();return test()}
+const oldFlowers=s.units*price(),oldStocks=portfolio()
 s.day++;s.phase='school';s.energy=5
-const move=shares(0)*edition()[2]+shares(1)*edition()[3]
-change('開市・'+edition()[0],0,0,0,0,special()+'。持股市值變化 '+delta(move)+' 元。')
+const flowers=s.units*price()-oldFlowers,stocks=portfolio()-oldStocks
+const movement='花田市值變化 '+delta(flowers)+' 元・股票市值變化 '+delta(stocks)+' 元'
+change('開市・'+edition()[0],0,0,0,0,special()+'。'+movement+'。')
+s.log.at(-1).movement=movement
+save()
 pending='';box.close()
 },s.day===14?'完成十題後看旅程回顧':'',false,true]],true)
 }

@@ -300,4 +300,22 @@ for(let target=3;target<=4;target++){
 a=boot();a.run("assert.equal(rank(),4);analyst()");a.click(1)
 a.run("assert.equal(s.cash,108);visit(8)");a.click(0);a.run("assert.ok(portfolio()>0)")
 console.log('PASS gates, school points, 1/4/8 thresholds, retries, 2/3 pass, level unlocks and persistence')
+a.run(`
+assert.match(effects('欠款 +22'),/effect loss/)
+for(const sign of ['-','−'])assert.match(effects('欠款 '+sign+'22'),/effect gain/)
+assert.match(effects('現金 +20'),/effect gain/)
+s=fresh();s.day=2;s.cash=77;s.units=1;s.debt=22;s.level=3;render();settle()
+`)
+a.click(0);a=boot();a.run(`
+assert.equal(total(),77)
+assert.match(newsStrip(),/花田市值變化 [＋+]6 元/)
+s.units=0;assert.match(newsStrip(),/花田市值變化 [＋+]6 元/)
+s=fresh();s.day=4;s.level=4;s.cash=80;s.stocks=[1,1];render();assert.equal(total(),125);settle()
+`)
+a.click(0);a=boot();a.run(`
+assert.equal(total(),127);assert.equal(rank(),4)
+assert.match(newsStrip(),/股票市值變化 [＋+]2 元/)
+assert.match(s.log.at(-1).detail,/淨資產 [＋+]2/)
+`)
+console.log('PASS debt colors and saved opening revaluation by asset before and after trades')
 

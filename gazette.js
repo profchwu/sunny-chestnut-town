@@ -27,13 +27,17 @@ function special(day=s.day){
  const [,,,,venue,amount]=edition(day)
  return venue===0?'栗香餐廳每份餐點折 '+amount+' 元':places[venue]+'完成工作加薪 '+amount+' 元'
 }
+function openingSummary(day){
+ const line=s.log.find(a=>a.day===day&&a.movement)?.movement
+ return line?'<br>開市時・'+line:''
+}
 function newsStrip(day=s.day){
  const row=edition(day)
  const title=flashEvents[day-1][0]
  const claimed=s.flashDay===day||s.log.some(a=>a.day===day&&a.label===title+'・活動獎金')
  const closed=day<s.day||['night','post','end'].includes(s.phase)
  const status=claimed?'已領取 5 元獎金':closed?'活動已結束，未領取獎金':'放學後到店挑戰，答對可賺 5 元'
- return '<div class="note"><small>晴栗日報・第 '+day+' 天</small><b>'+row[0]+'</b><p>'+row[1]+'</p><small>當日限定・'+special(day)+'<br>「'+title+'」・'+status+'。</small></div>'
+ return '<div class="note"><small>晴栗日報・第 '+day+' 天</small><b>'+row[0]+'</b><p>'+row[1]+'</p><small>當日限定・'+special(day)+'<br>「'+title+'」・'+status+'。'+openingSummary(day)+'</small></div>'
 }
 function marketPanel(){
  return firms.map((name,i)=>{
