@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{--ink:#493021;--paper:#fff6dc;--green:#205b4c;--line:#855432;color:var(--ink);font: bold clamp(14px,1.18vw,20px)/1.5 "Microsoft JhengHei",sans-serif}
 body{margin:0;background:#203f36}main{position:relative;margin:auto;height:100dvh;max-width:205vh;overflow:hidden}
-#town{position:absolute;inset:0;background:url(town.png) center/100% 100%}
+#town{position:absolute;inset:0;overflow:clip;touch-action:manipulation;user-select:none}
 header,footer,nav,#spots button,.plate,.stat{display:flex;align-items:center;gap:.55rem}
 header,footer{position:absolute;left:2%;right:2%;z-index:2;justify-content:space-between;pointer-events:none}
 header{top:2.6%}footer{bottom:3%}
@@ -22,7 +22,7 @@ svg{width:2em;height:2em;vertical-align:middle;filter:drop-shadow(0 2px 0 #6e401
 #spots button:after{content:"";position:absolute;top:108%;left:calc(50% - .45em);border:.48em solid transparent;border-top-color:#643c28}
 #spots .go:before{content:"!";border-radius:50%;background:#ffce49;color:#653416;width:1.55em;animation:bob 1s infinite alternate}
 @keyframes bob{to{translate:0 -4px}}
-#kid{position:absolute;width:7.6%;translate:-50% -92%;transition:left .36s,top .36s;pointer-events:none;filter:drop-shadow(0 2px 1px #60372655)}
+
 #task{padding:.65em 1.2em;pointer-events:auto}
 #task small{color:var(--green);margin-bottom:.2em}
 nav button{display:grid;justify-items:center;font-size:.88em;min-width:5em;gap:.22em}
@@ -34,14 +34,30 @@ h2,h3,p{margin:.5em 0}h2,h3{color:var(--green)}
 .close{float:right;width:auto;margin:0;padding:.15em .65em}
 .note,details{background:#f3e6bf;padding:.7em;border-radius:.7em;margin:.6em 0}summary{cursor:pointer}
 @media(max-aspect-ratio: 13/10){
-main{display:flex;flex-direction:column;justify-content:center;gap:2vh;background:#254d43}
+main{height:auto;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:2vh;background:#254d43}
 header,footer{position:static;flex-wrap:wrap;justify-content:center;padding:0 1vw}
-#town{position:relative;flex:none;aspect-ratio:16/10;width:100%}
+#town{position:relative;flex:none;height:calc(100dvh - 19rem);min-height:240px;width:100%}
 #hud .stats{order:4;width:98%;justify-content:space-evenly}
 .stat{padding:0 .3em;gap:.25em}
 .stat svg{width:1.4em}
 #task{text-align:center}
 }
-@media(max-width:650px){:root{font-size:13px}.plate,nav button{padding:.45em}.stat svg{display:none}#spots button{padding:.25em .55em}nav button{min-width:4.4em}main{overflow:auto;min-height:100dvh;height:auto}#kid{width:10%}}
+@media(max-width:650px){:root{font-size:13px}.plate,nav button{padding:.45em}.stat svg{display:none}#spots button{padding:.25em .55em}nav button{min-width:4.4em}main{overflow:auto;min-height:100dvh;height:auto}}
 @media(max-height:520px) and (orientation:landscape){:root{font-size:11px}.plate,.stat,nav button{padding:.25em .5em}.stat svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#world,.atlas{background:url(streets.png) center/100% 100%}
+#world{width:1536px;height:1024px;transform-origin:0 0;position:absolute;will-change:transform}
+#kid{position:absolute;pointer-events:none;width:0;height:0}
+#kid img{position:absolute;bottom:-5px;left:-25px;width:50px;scale:var(--face,1) 1;filter:drop-shadow(0 1px 2px #74422466)}
+#kid.moving img{animation:stride .26s linear infinite;transform-origin:50% 95%}
+@keyframes stride{0%,100%{transform:rotate(-5deg)}25%,75%{transform:translateY(-4px)}50%{transform:rotate(5deg)}}
+#spots button{scale:var(--unit);translate:-50% -50%;margin-top:-66px}
+#enter,#zoom{position:absolute;z-index:1}
+#enter{bottom:5%;left:50%;translate:-50%;background:#ffda63}
+#zoom{right:2%;top:45%;font-size:.85em}
+dialog.wide{width:min(96vw,110vh);max-height:96dvh;padding:1rem}
+.atlas{position:relative;aspect-ratio:1.5;margin-top:1rem}
+.atlas button,.atlas i{position:absolute;translate:-50% -100%;white-space:nowrap;font-size:clamp(11px,1.2vw,18px);padding:.25em .5em}
+.atlas i{background:#ef4938;border:3px solid white;border-radius:50%;width:1.3rem;height:1.3rem;padding:0;translate:-50% -30%;box-shadow:0 1px 6px #472e26}
+.atlas button:last-child{translate:-88% -100%}
+@media(max-width:650px){#spots button{margin-top:-82px}#enter{bottom:3%}#zoom{top:3%}#kid img{width:64px;left:-32px}}
