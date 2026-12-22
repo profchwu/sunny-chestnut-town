@@ -4,7 +4,7 @@ function boot(){
 function element(){return {style:{},set innerHTML(v){this.html=v;this.buttons=[]},append(b){this.buttons.push(b)},showModal(){this.open=true},close(){this.open=false},querySelector(){}}}
 const modal=element(),ctx=vm.createContext({document:{getElementById:element,querySelector:()=>modal,createElement:element,addEventListener(){}},localStorage:{setItem:(k,v)=>memory[k]=v,getItem:k=>memory[k]},assert})
 const run=code=>vm.runInContext(code,ctx)
-run(['data.js','roads.js','game.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n'))
+run(['data.js','town.js','neighbors.js','roads.js','game.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n'))
 return {run,click(i){let b=modal.buttons[i];assert.ok(b&&!b.disabled,modal.html);b.onclick()},modal}
 }
 let a=boot()
@@ -36,28 +36,26 @@ a.run('s.cash=0;eventDay()');assert.ok(a.modal.buttons.some(b=>!b.disabled))
 }
 console.log('PASS reset, all 44 event choices, zero cash')
 a.run(`
-for(let start of [...gates,[745,483],[600,640],[1495,497],[1110,830]]){
- assert.ok(openAt(start))
- for(let end of gates){
+for(let start of [...targets,spawn]){
+ assert.ok(openAt(start),String(start))
+ for(let end of targets){
   let steps=route(start,end),from=start
   for(let to of steps){
-   assert.ok(openAt(to)&&clearLine(from,to))
+   assert.ok(openAt(to)&&clearLine(from,to),String([from,to]))
    from=to
   }
   assert.equal(distance(from,end),0)
  }
 }
-assert.equal(route([745,483],[630,630]).length,1)
-assert.deepEqual(walkingStep([745,483],1,0,3),[748,483])
-assert.deepEqual(walkingStep([748,483],0,-1,3),[748,480])
-let p=walkingStep([745,483],1,1,148)
-assert.ok(Math.abs(distance([745,483],p)-148)<1e-8)
-assert.equal(walkingStep([340,291],0,-1,50)[1],291)
-assert.ok(walkingStep([340,291],1,-1,50)[0]>370)
-assert.ok(walkingStep([1370,400],1,0,60)[0]<1380)
-assert.ok(walkingStep([1370,496],1,0,120)[0]>1470)
-let oldCash=s.cash;delete s.meadow;s.x=50;s.y=62;setupRoads()
-assert.equal(s.cash,oldCash);assert.equal(s.x,745)
+assert.equal(route([710,2050],[920,2150]).length,1)
+let p=walkingStep(spawn,1,1,148)
+assert.ok(Math.abs(distance(spawn,p)-148)<1e-8)
+assert.equal(walkingStep([660,462],0,-1,50)[1],462)
+assert.ok(walkingStep([660,462],1,-1,50)[0]>690)
+assert.ok(walkingStep([2610,400],1,0,60)[0]<2620)
+for(const y of bridges)assert.ok(walkingStep([2610,y],1,0,240)[0]>2840)
+let oldCash=s.cash;delete s.city;s.x=50;s.y=62;setupRoads()
+assert.equal(s.cash,oldCash);assert.equal(s.x,spawn[0])
 let clock=0
 globalThis.performance={now:()=>clock}
 globalThis.requestAnimationFrame=()=>1
@@ -71,9 +69,40 @@ for(let fps of [5,10,30,60,120]){
 }
 for(let i=0;i<gates.length;i++){
  walkTo(gates[i])
- for(let j=0;j<800&&frame;j++){clock+=16;tick(clock)}
+ for(let j=0;j<3000&&frame;j++){clock+=16;tick(clock)}
  assert.equal(frame,0);assert.equal(distance([s.x,s.y],gates[i]),0)
 }
 `)
-console.log('PASS 60 routes, diagonal, sliding, bridge, walls, migration, 5/10/30/60/120fps, arrival')
+console.log('PASS 272 routes, diagonal, sliding, bridge, walls, migration, 5/10/30/60/120fps, arrival')
+a.run("s=fresh();meet(0)");a.click(0);a=boot()
+a.run("assert.ok(s.jobs.includes(0));s.day++;visit(0);assert.equal(s.cash,104);assert.equal(s.jobs.length,0);assert.equal(deliver(0),false);meet(0)")
+assert.equal(a.modal.buttons.length,0)
+a.run("meet(1)");a.click(0);a=boot();a.run("assert.equal(s.learn,1);meet(1)");assert.equal(a.modal.buttons.length,0)
+for(let n=2;n<10;n++){
+ a.run('meet('+n+')');a.click(0)
+ a.run('if(s.jobs.length){assert.ok(deliver(residents['+n+'][5]))};assert.ok(doneToday('+n+'))')
+}
+console.log('PASS 10 residents, overnight delivery, saved progress, no duplicate reward')
+for(const [i,j] of [[4,0],[0,1],[1,2],[2,3],[3,4]]){
+ console.log(a.run('(()=>{let prev=gates['+i+'],sum=0;for(let point of route(prev,gates['+j+'])){sum+=distance(prev,point);prev=point}return places['+i+']+" → "+places['+j+']+" "+(sum/148).toFixed(1)+"s"})()'))
+}
+a.run(`
+s=fresh();s.phase='free'
+let clock=0
+globalThis.performance={now:()=>clock}
+globalThis.requestAnimationFrame=()=>1
+globalThis.cancelAnimationFrame=()=>{}
+globalThis.document.getElementById=()=>({classList:{toggle(){},remove(){}},style:{setProperty(){}}})
+
+for(let i of [6,0,1,2,3,4]){
+ const begin=clock
+ go(i)
+ for(let j=0;j<3000&&frame;j++){clock+=1000/60;tick(clock)}
+ assert.equal(frame,0)
+ assert.ok(distance([s.x,s.y],targets[i])<54)
+ assert.ok(clock>begin);assert.ok(box.open)
+ box.close()
+}
+`)
+console.log("PASS simulated guided walks and automatic arrival")
 

@@ -45,8 +45,8 @@ header,footer{position:static;flex-wrap:wrap;justify-content:center;padding:0 1v
 @media(max-width:650px){:root{font-size:13px}.plate,nav button{padding:.45em}.stat svg{display:none}#spots button{padding:.25em .55em}nav button{min-width:4.4em}main{overflow:auto;min-height:100dvh;height:auto}}
 @media(max-height:520px) and (orientation:landscape){:root{font-size:11px}.plate,.stat,nav button{padding:.25em .5em}.stat svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#world,.atlas{background:url(meadow.png) center/100% 100%}
-#world{width:1536px;height:1024px;transform-origin:0 0;position:absolute;will-change:transform}
+.atlas{background:var(--map) center/100% 100%}
+#world{width:3840px;height:2560px;transform-origin:0 0;position:absolute;will-change:transform}
 #kid{position:absolute;pointer-events:none;width:0;height:0}
 #kid img{position:absolute;bottom:-5px;left:-25px;width:50px;scale:var(--face,1) 1;filter:drop-shadow(0 1px 2px #74422466)}
 #kid.moving img{animation:stride .26s linear infinite;transform-origin:50% 95%}
@@ -59,14 +59,34 @@ dialog.wide{width:min(96vw,110vh);max-height:96dvh;padding:1rem}
 .atlas{position:relative;aspect-ratio:1.5;margin-top:1rem}
 .atlas button,.atlas i{position:absolute;translate:-50% -100%;white-space:nowrap;font-size:clamp(11px,1.2vw,18px);padding:.25em .5em}
 .atlas i{background:#ef4938;border:3px solid white;border-radius:50%;width:1.3rem;height:1.3rem;padding:0;translate:-50% -30%;box-shadow:0 1px 6px #472e26}
-.atlas button:last-child{translate:-88% -100%}
+
 @media(max-width:650px){#spots button{margin-top:-82px}#enter{bottom:3%}#zoom{top:3%}#kid img{width:64px;left:-32px}}
 #kid img{width:34px;left:-17px}
-#mini{position:absolute;right:2%;top:27%;width:clamp(100px,12vw,180px);aspect-ratio:1.5;background:url(meadow.png) center/cover;box-shadow:0 0 0 3px #fff5d2,0 3px 9px #432b26a0;border-radius:.6em}
+#mini{position:absolute;right:2%;top:27%;width:clamp(100px,12vw,180px);aspect-ratio:1.5;background:var(--map) center/cover;box-shadow:0 0 0 3px #fff5d2,0 3px 9px #432b26a0;border-radius:.6em}
 #locator,#target{position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none}
 #locator{background:#ed3221;border:2px solid white;width:11px;height:11px;box-shadow:0 0 3px black}
 #target{border:3px solid white;box-shadow:0 0 0 2px #216250;background:#24785888;width:20px;height:15px;animation:bob .5s alternate infinite}
 #spots button:focus-visible{z-index:1}
 @media(max-aspect-ratio:13/10){#mini{top:3%;left:3%;width:88px}#zoom{top:3%}#kid img{width:40px;left:-20px}}
 @media(max-height:500px){#mini{display:none}}
+#land,#locals,#spots{position:absolute;inset:0}
+#locals,#spots{pointer-events:none}
+#locals button,#spots button{pointer-events:auto}
+#locals .npc{position:absolute;background:none;border:none;box-shadow:none;translate:-50% -100%;padding:0;width:44px;height:52px;display:grid;justify-items:center}
+.npc svg{width:43px;height:53px}
+.npc span{position:absolute;bottom:103%;background:#fff9dc;border:2px solid #694532;padding:.18em .65em;border-radius:1em;white-space:nowrap;box-shadow:0 3px #684c36;font-size:14px}
+.npc:hover span{background:#ffcf45}
+#district,#guide{position:absolute;left:2%;font-size:.92rem}
+#district{top:16%;border-radius:2em;padding:.4em 1em;background:#224f43ea;color:#fff4cc;box-shadow:0 2px 0 #4f3824}
+#guide{top:24%;padding:.35em .8em}
+#guide:before{content:'◆ ';color:#b86a23}
+#mini{top:17%}
+#zoom{top:36%}
+.atlas button{width:auto;margin:0}
+.atlas .dot{background:#1b685b;color:white;border:1px solid white;font-size:12px;translate:-50% -50%;text-align:center;box-shadow:0 1px 3px #533;width:22px;height:22px;padding:0}
+.atlas i{z-index:3;pointer-events:none}
+.directory{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em;margin-top:1em}
+.directory button{margin:0;padding:.3em;text-align:center;font-size:.83rem}
+@media(max-aspect-ratio:13/10){#mini{left:auto;top:3%}#zoom{top:32%}#district{top:3%}#guide{top:15%}}
+@media(max-width:650px){.directory{grid-template-columns:repeat(3,1fr)}.atlas .dot{display:none}#enter{bottom:12%}#spots button{font-size:12px}}
 

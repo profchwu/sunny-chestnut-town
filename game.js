@@ -1,7 +1,6 @@
 const $=id=>document.getElementById(id), box=document.querySelector('dialog'), key='sunnyChestnut10'
-const places=['橡果學校','晴栗銀行','果香商店','花田投資','回家','溪畔小橋']
 
-const fresh=()=>({days:[],day:1,cash:100,bank:0,mood:70,learn:0,energy:5,debt:0,units:0,bag:[],log:[],phase:'school',meadow:true,x:745,y:483,pre:[],post:[]})
+const fresh=()=>({days:[],day:1,cash:100,bank:0,mood:70,learn:0,energy:5,debt:0,units:0,bag:[],log:[],phase:'school',city:true,x:spawn[0],y:spawn[1],pre:[],post:[]})
 let s=fresh(),saved=true
 try{s=JSON.parse(localStorage.getItem(key))||s}catch{saved=false}
 const price=()=>[20,16,22,19,14,18,23,20,15,12,17,24,18,21][s.day-1]
@@ -29,8 +28,9 @@ $('hud').innerHTML=`<div class="plate date">${icon(0)}<div><small>晴栗鎮 · $
 <div class="plate stats">${['現金','存款','心情','知識','體力'].map((t,i)=>`<div class="stat">${icon(i+1)}<div><small>${t}</small><b class="big">${[s.cash,s.bank,s.mood,s.learn,s.energy+'/5'][i]}</b></div></div>`).join('')}</div>
 <button onclick="menu()" aria-label="選單">${icon(9)}</button>`
 $('spots').innerHTML=pins()
+$('locals').innerHTML=npcPins()
 camera()
-$('task').innerHTML='<small>◆ 今日任務　·　淨資產 '+total()+' 元</small>'+(s.phase==='school'?'左上方學校上課・M 看全鎮':'點空地走路・M 地圖・回家日結')+(!saved?'（無法存檔）':'')
+$('task').innerHTML='<small>◆ 今日任務　·　淨資產 '+total()+' 元</small>'+(s.phase==='school'?'先去學校・找路人按 F 交談':'自由探索・靠近路人按 F')+(!saved?'（無法存檔）':'')
 $('tools').innerHTML=['地圖 M','背包 B','手帳 J'].map((t,i)=>`<button onclick="tool(${i})">${icon(i+6)}${t}</button>`).join('')
 }
 let locked=false
@@ -63,8 +63,9 @@ s.phase='free';change(label,c,m,k,0,why);Object.assign(s.log.at(-1),{d,title});r
 }
 function visit(i){
 stopWalk();[s.x,s.y]=gates[i];render()
+if(deliver(i))return
 if(s.phase==='school'){
-if(i!==0)return show('先去上學','今天的第一站是橡果學校。',[['前往學校',()=>visit(0)]])
+if(i!==0)return show('先去上學','今天的第一站是橡果學校。',[['走去學校',()=>go(0)]])
 if(!s.pre.length){s.phase='pre';render();return test()}
 s.phase='event';change('上學與零用錢',20,0,1,-1);return eventDay()
 }
@@ -121,7 +122,7 @@ return s.days.map((a,i)=>'<details><summary>第 '+(i+1)+' 天　淨資產 '+a.va
 function tool(i){
 if(!i)return mapView()
 if(i===1)return show('小栗的背包',s.bag.length?'體力最高 5，心情最高 100。':'背包空空的，放學後去果香商店看看吧。',[...new Set(s.bag)].map(t=>['使用'+t+' × '+s.bag.filter(v=>v===t).length,()=>{s.bag.splice(s.bag.indexOf(t),1);change('使用'+t,0,t==='花束'?8:0,0,t==='蘋果'?1:t==='花束'?0:3,'用掉一件物品，超過上限的部分不累積。');feedback()},items[t][1],t==='花束'?s.mood===100:s.energy===5]))
-show('理財手帳・第 '+s.day+' 天','<progress max="14" value="'+s.days.length+'"></progress> 已完成 '+s.days.length+' 天<div class="note">'+balance()+'</div>花田 '+s.units+' 份，今日每份 '+price()+' 元。<h3>今天的紀錄</h3>'+(records(s.day)||'還沒開始活動。')+diary())
+show('理財手帳・第 '+s.day+' 天','<progress max="14" value="'+s.days.length+'"></progress> 已完成 '+s.days.length+' 天<div class="note">'+balance()+'</div>花田 '+s.units+' 份，今日每份 '+price()+' 元。'+errands()+'<h3>今天的紀錄</h3>'+(records(s.day)||'還沒開始活動。')+diary())
 }
 const disclaimer='<small>自編示範題，未經驗證，非正式量表。第 1 題依規劃書所錄 Jin 等人（2025）公開摘錄改寫，選項自編。DOI 10.1177/10497315251378023。第 8、9 題參考 Batty 等人（2015）問卷的利息與選擇取捨概念。第 2 至 10 題皆自編。只在本機記錄遊戲進度，不收集個資。</small>'
 function test(){
@@ -163,7 +164,7 @@ function restart(){
 show('確定重新開始？','本機這一輪的選擇和測驗紀錄會被清除。',[['保留進度',()=>s.phase==='end'?ending():box.close()],['清除紀錄並重玩',()=>{s=fresh();render();box.close()}]],true)
 }
 function menu(){
-show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。右側按鈕切換遠近。M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
+show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
 }
 setupRoads()
 render()
