@@ -151,7 +151,7 @@ function go(i){
  else walkTo(targets[i],i)
 }
 function mapView(){
- show('晴栗鎮・全鎮地圖','<small>紅點是你的位置。點地名或居民編號自動走過去，方向鍵可中斷。</small><div class="atlas"><i style="left:'+s.x/38.4+'%;top:'+s.y/25.6+'%"></i>'+pins(true)+residents.map(([x,y,name],n)=>'<button class="dot" title="'+name+'" aria-label="'+name+'" style="left:'+x/38.4+'%;top:'+y/25.6+'%" onclick="go('+(gates.length+n)+')">'+(n+1)+'</button>').join('')+'</div><div class="directory">'+residents.map(([x,y,name],n)=>'<button onclick="go('+(gates.length+n)+')">'+(n+1)+' '+name+'<small>'+district(x,y)+'</small></button>').join('')+'</div>'+streetDirectory()+errands())
+ show('晴栗鎮・全鎮地圖','<small>紅點是你的位置。點地名或居民編號自動走過去，方向鍵可中斷。</small><div class="townPreview"><i style="left:'+s.x/38.4+'%;top:'+s.y/25.6+'%"></i></div><div class="atlas"><i style="left:'+s.x/38.4+'%;top:'+s.y/25.6+'%"></i>'+pins(true)+residents.map(([x,y,name],n)=>'<button class="dot" title="'+name+'" aria-label="'+name+'" style="left:'+x/38.4+'%;top:'+y/25.6+'%" onclick="go('+(gates.length+n)+')">'+(n+1)+'</button>').join('')+'</div><div class="directory">'+residents.map(([x,y,name],n)=>'<button onclick="go('+(gates.length+n)+')">'+(n+1)+' '+name+'<small>'+district(x,y)+'</small></button>').join('')+'</div>'+streetDirectory()+errands())
  box.classList.add('wide')
 }
 function pins(atlas=false){

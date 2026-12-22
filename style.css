@@ -205,4 +205,9 @@ dialog button:has(.itemArt){display:flow-root}
  #hud,footer{gap:.3em}
  nav button{min-width:0;padding:.4em}
 }
+.townPreview{display:none}
+@media(max-width:760px){
+ .townPreview{display:block;position:relative;aspect-ratio:1.5;margin:.8em 0;background:var(--map) center/100% 100%;border-radius:12px}
+ .townPreview i{position:absolute;width:16px;height:16px;translate:-50% -50%;background:#cf2926;border:3px solid white;box-shadow:0 0 0 2px #612516;border-radius:50%}
+}
 

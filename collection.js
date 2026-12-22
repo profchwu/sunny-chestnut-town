@@ -35,7 +35,7 @@ function catalog(kind){
    s[kind]??=[];s[kind].push(k)
    change('買'+name,-cost,0,0,0,'已放入背包，商品不計入淨資產。')
    show('帶回了'+name,'<p>現金剩 '+s.cash+' 元，按 B 使用。</p>'+balance(),[['打開背包',()=>tool(1)],['繼續逛',()=>catalog(kind)],['離開',closeBox]])
-  },owned?'已經擁有':s.cash<cost?'現金不足，還差 '+(cost-s.cash)+' 元':'現金 −'+cost+' 元・買後剩 '+(s.cash-cost)+' 元<br>使用時心情最多 +'+mood+'・知識 '+delta(learn),owned||s.cash<cost]
+  },owned?'已經擁有':s.cash<cost?'現金不足，還差 '+(cost-s.cash)+' 元':'現金 −'+cost+' 元・買後剩 '+(s.cash-cost)+' 元<br>使用時'+[mood?'心情最多 +'+mood:'',learn?'知識 +'+learn:''].filter(Boolean).join('・'),owned||s.cash<cost]
  }),['打開背包',()=>tool(1)]])
 }
 
