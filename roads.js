@@ -102,13 +102,16 @@ function startWalk(){
  frame=requestAnimationFrame(tick)
 }
 function tick(time){
- let step=148*Math.min(.2,Math.max(0,(time-then)/1000))
+ let step=148*Math.min(path.length?Infinity:.2,Math.max(0,(time-then)/1000))
  then=time; moved=true
  let x=s.x,y=s.y
  if(path.length){
-  let target=path[0],d=distance([x,y],target)
-  if(d<=step){[s.x,s.y]=path.shift()}
-  else{s.x+=(target[0]-x)*step/d;s.y+=(target[1]-y)*step/d}
+  // Use elapsed time, consuming every corner even on slow displays.
+  while(path.length&&step>0){
+   const target=path[0],d=distance([s.x,s.y],target)
+   if(d<=step){[s.x,s.y]=path.shift();step-=d}
+   else{s.x+=(target[0]-s.x)*step/d;s.y+=(target[1]-s.y)*step/d;break}
+  }
  }else{
   let pressed=k=>Number([...keys].some(t=>directions[t]===k))
   ;[s.x,s.y]=walkingStep([x,y],pressed('r')-pressed('l'),pressed('d')-pressed('u'),step)

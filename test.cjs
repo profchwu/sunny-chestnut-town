@@ -105,4 +105,16 @@ for(let i of [6,0,1,2,3,4]){
 }
 `)
 console.log("PASS simulated guided walks and automatic arrival")
+a.run(`
+for(let interval of [16,250,1000]){
+ s=fresh()
+ walkTo(gates[3])
+ const length=path.reduce((d,p,i)=>d+distance(i?path[i-1]:spawn,p),0)
+ const start=clock
+ while(frame&&clock-start<60000){clock+=interval;tick(clock);assert.ok(openAt([s.x,s.y]))}
+ assert.equal(distance([s.x,s.y],gates[3]),0)
+ assert.ok(Math.abs(clock-start-length/148*1000)<=interval+1)
+}
+`)
+console.log('PASS timed navigation across the river at 16, 250 and 1000 ms per frame')
 
