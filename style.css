@@ -89,4 +89,22 @@ dialog.wide{width:min(96vw,110vh);max-height:96dvh;padding:1rem}
 .directory button{margin:0;padding:.3em;text-align:center;font-size:.83rem}
 @media(max-aspect-ratio:13/10){#mini{left:auto;top:3%}#zoom{top:32%}#district{top:3%}#guide{top:15%}}
 @media(max-width:650px){.directory{grid-template-columns:repeat(3,1fr)}.atlas .dot{display:none}#enter{bottom:12%}#spots button{font-size:12px}}
+#paper{position:absolute;bottom:16%;left:2%;text-align:left;max-width:29%;background:#fff2cb;padding:.48em .85em;font-size:.95em}
+#paper small{color:#9a3b22}
+.vendor{display:flex;align-items:center;gap:1em;background:#f6e6bd;padding:.5em .7em;border-left:6px solid var(--accent);border-radius:.65em;margin-bottom:.7em}
+.vendor svg{width:4.5em;height:4.7em;flex:none}
+.vendor b{color:var(--accent)}
+.sale{color:#953b23;background:#ffe2a2;border-radius:.6em;padding:.45em}
+.quote{display:inline-block;vertical-align:top;width:49%;background:#f8ebc8;padding:.5em;border-radius:.6em;margin-right:1%}
+.quote svg{display:block;width:100%;height:auto}
+.quote b{color:var(--green)}
+dialog{color:var(--ink)}
+dialog:has(.quote),dialog:has(.vendor){width:min(95%,620px)}
+dialog .order{background:#f5e5bc;border-radius:.7em;padding:.6em}
+@media(max-aspect-ratio:13/10){
+ #paper{position:static;max-width:96%;align-self:center;display:flex;align-items:center;gap:1em}
+ #town{height:calc(100dvh - 23rem)}
+}
+@media(max-height:520px) and (orientation:landscape){#paper{bottom:24%}#guide{top:30%}}
+@media(max-width:650px){#paper{font-size:.9em}.atlas button{font-size:10px;padding:.15em .3em}.atlas button:nth-of-type(9){translate:-16% -100%}}
 

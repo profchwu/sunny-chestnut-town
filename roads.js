@@ -86,7 +86,7 @@ function camera(){
  if(near!==i){
   near=i
   $('enter').hidden=i<0
-  $('enter').textContent=i<0?'':'F　'+(i>=6?'和'+names[i]+'交談':places[i])
+  $('enter').textContent=i<0?'':'F　'+(i>=gates.length?'和'+names[i]+'交談':places[i])
  }
 }
 function stopWalk(){
@@ -140,7 +140,7 @@ function go(i){
  else walkTo(targets[i],i)
 }
 function mapView(){
- show('晴栗鎮・全鎮地圖','<small>紅點是你的位置。點地名或居民編號自動走過去，方向鍵可中斷。</small><div class="atlas"><i style="left:'+s.x/38.4+'%;top:'+s.y/25.6+'%"></i>'+pins()+residents.map(([x,y,name],n)=>'<button class="dot" title="'+name+'" aria-label="'+name+'" style="left:'+x/38.4+'%;top:'+y/25.6+'%" onclick="go('+(6+n)+')">'+(n+1)+'</button>').join('')+'</div><div class="directory">'+residents.map(([x,y,name],n)=>'<button onclick="go('+(6+n)+')">'+(n+1)+' '+name+'<small>'+district(x,y)+'</small></button>').join('')+'</div>'+errands())
+ show('晴栗鎮・全鎮地圖','<small>紅點是你的位置。點地名或居民編號自動走過去，方向鍵可中斷。</small><div class="atlas"><i style="left:'+s.x/38.4+'%;top:'+s.y/25.6+'%"></i>'+pins()+residents.map(([x,y,name],n)=>'<button class="dot" title="'+name+'" aria-label="'+name+'" style="left:'+x/38.4+'%;top:'+y/25.6+'%" onclick="go('+(gates.length+n)+')">'+(n+1)+'</button>').join('')+'</div><div class="directory">'+residents.map(([x,y,name],n)=>'<button onclick="go('+(6+n)+')">'+(n+1)+' '+name+'<small>'+district(x,y)+'</small></button>').join('')+'</div>'+errands())
  box.classList.add('wide')
 }
 function pins(){
@@ -183,6 +183,8 @@ function setupRoads(){
    $('target').hidden=true;path=[];destination=-1;keys.add(k);startWalk();return
   }
   if(e.repeat)return
+  if(k==='k')return board()
+  if(k==='n')return newspaper()
   if(k==='f')return near>=0?interact(near):mapView()
   if(k==='escape')return menu()
   if(k.length===1&&'mbj'.includes(k))tool('mbj'.indexOf(k))

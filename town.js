@@ -1,12 +1,12 @@
 // All map features use world pixels. Doors mark the foot of each building.
 const W=3840,H=2560,spawn=[710,2050]
-const gates=[[660,480],[2060,480],[1770,1320],[3340,2030],[530,1970],[2730,1320]]
+const gates=[[660,480],[2060,480],[1770,1320],[3340,2030],[530,1970],[2730,1320],[1030,1940],[1170,510],[2420,490]]
 const blocks=[
  [660,480,412,248,'school'],[2060,480,364,235,'bank'],[1770,1320,282,168,'fruit'],
  [3340,2030,280,162,'flower'],[530,1970,226,182,'home'],
- [250,490,172,150,'blue'],[1170,510,218,182,'rose'],[1590,440,198,165,'home'],[2420,490,170,148,'blue'],
+ [250,490,172,150,'blue'],[1170,510,218,182,'books'],[1590,440,198,165,'home'],[2420,490,170,148,'ticker'],
  [310,1170,208,182,'rose'],[1180,1110,224,166,'blue'],[2220,1220,244,171,'flower'],
- [1030,1940,194,153,'blue'],[236,2220,162,142,'rose'],[1290,2370,224,186,'home'],
+ [1030,1940,194,153,'diner'],[236,2220,162,142,'rose'],[1290,2370,224,186,'home'],
  [1820,2020,206,166,'blue'],[2290,2240,245,208,'rose'],[3330,520,238,190,'home'],
  [3600,1170,172,142,'blue'],[3080,2360,206,184,'rose']]
 const bridges=[600,1320,2180]
@@ -58,7 +58,7 @@ function paintTown(){
  }
  function house([x,y,w,h,type]){
   const left=x-w/2,top=y-h,bottom=y-22,eave=top+h*.49
-  const roof=({bank:'#487ea3',blue:'#458798',rose:'#ba5267',flower:'#42885c',school:'#c34837'})[type]||'#d86033'
+  const roof=({diner:'#bd492c',books:'#2b8270',ticker:'#665692',bank:'#487ea3',blue:'#458798',rose:'#ba5267',flower:'#42885c',school:'#c34837'})[type]||'#d86033'
   const stall=['flower','fruit'].includes(type)
   rect(left+6,top+36,w+12,h-45,'#49341e36',14)
   rect(left+10,top+30,w-20,h-52,stall?'#9d6237':cream,5,ink)
@@ -163,7 +163,23 @@ function paintTown(){
    for(let k=0;k<10;k++)flower(x+k*15+5,y+j*18+3,['#ff7262','#fff8ca','#ffc144'][j%3])
   }
  }
- for(let h of blocks)house(h)
+ for(let h of blocks){
+  house(h)
+  const [x,y,w,hgt,type]=h,Y=y-hgt+18
+  if(type==='diner'){
+   for(let j=0;j<10;j++)rect(x-w/2+j*w/10,Y+36,w/10,24,j%2?cream:'#db4c34',5,ink)
+   oval(x,Y,34,16,cream,ink);oval(x,Y,24,11,'#f8b44b')
+   for(let j=-12;j<=12;j+=12)line(x+j,Y-12,x+j+4,Y-29,cream,4)
+  }
+  if(type==='books'){
+   for(let j=-1;j<2;j+=2)rect(x+j*18-18,Y-18,36,36,cream,5,ink)
+   for(let k=0;k<3;k++)for(let j of [-32,6])line(x+j,Y-8+k*8,x+j+25,Y-8+k*8,'#986b44')
+  }
+  if(type==='ticker'){
+   rect(x-42,Y-10,84,39,'#253c4a',5,ink)
+   for(let j=0;j<6;j++){let high=[8,18,12,23,14,28][j];rect(x-34+j*12,Y+22-high,8,high,j%2?'#ffd55e':'#9ddfb8')}
+  }
+ }
  for(let [x,y] of [[670,1870],[365,1880],[820,1830],[945,2170],[1160,2000],[780,1460],[360,660],[1600,1440],[2020,1440],[2400,670],[2970,664],[3500,2120]]){
   rect(x-3,y-63,6,65,ink);rect(x-10,y-72,20,24,'#ffdf77',4,ink);rect(x-14,y-76,28,6,jade,2,ink)
   bed(x+18,y-14,58)

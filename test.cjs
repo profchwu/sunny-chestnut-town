@@ -4,7 +4,7 @@ function boot(){
 function element(){return {style:{},set innerHTML(v){this.html=v;this.buttons=[]},append(b){this.buttons.push(b)},showModal(){this.open=true},close(){this.open=false},querySelector(){}}}
 const modal=element(),ctx=vm.createContext({document:{getElementById:element,querySelector:()=>modal,createElement:element,addEventListener(){}},localStorage:{setItem:(k,v)=>memory[k]=v,getItem:k=>memory[k]},assert})
 const run=code=>vm.runInContext(code,ctx)
-run(['data.js','town.js','neighbors.js','roads.js','game.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n'))
+run(['data.js','town.js','neighbors.js','roads.js','shops.js','gazette.js','game.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n'))
 return {run,click(i){let b=modal.buttons[i];assert.ok(b&&!b.disabled,modal.html);b.onclick()},modal}
 }
 let a=boot()
@@ -73,7 +73,7 @@ for(let i=0;i<gates.length;i++){
  assert.equal(frame,0);assert.equal(distance([s.x,s.y],gates[i]),0)
 }
 `)
-console.log('PASS 272 routes, diagonal, sliding, bridge, walls, migration, 5/10/30/60/120fps, arrival')
+console.log('PASS 380 routes, diagonal, sliding, bridge, walls, migration, 5/10/30/60/120fps, arrival')
 a.run("s=fresh();meet(0)");a.click(0);a=boot()
 a.run("assert.ok(s.jobs.includes(0));s.day++;visit(0);assert.equal(s.cash,104);assert.equal(s.jobs.length,0);assert.equal(deliver(0),false);meet(0)")
 assert.equal(a.modal.buttons.length,0)
@@ -94,7 +94,7 @@ globalThis.requestAnimationFrame=()=>1
 globalThis.cancelAnimationFrame=()=>{}
 globalThis.document.getElementById=()=>({classList:{toggle(){},remove(){}},style:{setProperty(){}}})
 
-for(let i of [6,0,1,2,3,4]){
+for(let i of [9,0,1,2,3,4,6,7,8]){
  const begin=clock
  go(i)
  for(let j=0;j<3000&&frame;j++){clock+=1000/60;tick(clock)}
@@ -117,4 +117,53 @@ for(let interval of [16,250,1000]){
 }
 `)
 console.log('PASS timed navigation across the river at 16, 250 and 1000 ms per frame')
+a=boot()
+a.run("s=fresh();s.phase='free';visit(6)")
+a.click(0);a.click(0);a.click(0);a=boot()
+a.run("assert.equal(s.shift.picks.length,1);jobIntro(6)")
+a.click(4);a.run('assert.equal(s.cash,100);assert.equal(s.energy,5)')
+a.click(0);a.click(1);a.click(4)
+a.run("assert.equal(s.cash,112);assert.equal(s.energy,4);assert.equal(wages(),12);assert.ok(jobDone(6));visit(6)")
+assert.ok(a.modal.buttons[0].disabled)
+a.click(1);a.run("assert.equal(s.cash,108);assert.equal(s.energy,5);visit(7)")
+a.click(1)
+for(let k=0;k<6;k++){a.click(k);a.click(0)}
+a.click(0);a.click(0);a=boot()
+a.run("assert.equal(s.learn,7);assert.equal(s.read.length,6);assert.equal(s.cash,108)")
+console.log('PASS restaurant discount, pay once, resume order, six readings')
+for(let day=1;day<=14;day++){
+ a.run(`s=fresh();s.day=${day};s.phase='free';visit(edition()[4]||6);flash(edition()[4]||6)`)
+ a.click(2);a.click(0);a.click((day-1)%2)
+ a.run("flash(edition()[4]||6);assert.equal(s.cash,105);assert.equal(wages(),5)")
+ for(let i of [6,7,1]){
+  a.run(`s.energy=5;visit(${i});jobIntro(${i})`);a.click(0)
+  const solve=a.run(`(()=>{
+   const j=s.shift
+   let solve=p=>{
+    if(ticket({...j,picks:p}).ok)return p
+    if(p.length===ticket(j).max)return null
+    for(let k=p.at(-1)||0;k<ticket(j).labels.length;k++){
+     let answer=solve([...p,k]);if(answer)return answer
+    }
+   }
+   return solve([])
+  })()`)
+  assert.ok(solve)
+  for(let pick of solve)a.click(pick)
+  a.click(a.run("ticket(s.shift).labels.length+1"))
+  a.run(`assert.ok(jobDone(${i}));assert.equal(s.energy,5-stores[${i}].cost)`)
+ }
+ a.run("assert.equal(wages(),48+(edition()[4]?edition()[5]:0));assert.equal(s.cash,100+wages())")
+}
+console.log('PASS 14 news events, no duplicate bonuses, all 42 work orders and pay rates')
+a.run("s=fresh();s.phase='free';visit(8)")
+a.click(0);a.click(2);a=boot()
+a.run("assert.equal(s.cash,55);assert.equal(total(),100);assert.equal(portfolio(),45);settle()")
+a.click(0)
+a.run("assert.equal(total(),101);assert.equal(portfolio(),46);s.phase='free';visit(8)")
+a.click(1);a.run("assert.equal(s.cash,79);assert.equal(total(),101);trade(0,-1);assert.equal(s.cash,79);s.day=14;visit(8)")
+assert.ok(a.modal.buttons[0].disabled)
+a.run("assert.equal(total(),79+quote(1));let finalValue=total();settle();assert.equal(s.days.at(-1).value,finalValue);ending()")
+assert.match(a.modal.html,/晴風單車/)
+console.log('PASS equity trades, valuation, overnight news, overselling and final balance')
 

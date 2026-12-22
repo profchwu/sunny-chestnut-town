@@ -1,4 +1,4 @@
-const places=['橡果學校','晴栗銀行','果香商店','花田投資','回家','溪畔小橋']
+const places=['橡果學校','晴栗銀行','果香商店','花田投資','回家','溪畔小橋','栗香餐廳','森林書店','星光股市']
 // A resident can offer one activity per day. Errands persist overnight.
 const residents=[
  [822,1988,'小葵','#d8515c','我做了張書籤，你去上學時可以幫我交給老師嗎？',0,'送書籤到橡果學校','老師收到了書籤，送你 4 元跑腿費。'],
@@ -38,7 +38,7 @@ function deliver(i){
  const n=s.jobs?.find(k=>residents[k][5]===i)
  if(n===undefined)return false
  s.jobs=s.jobs.filter(k=>k!==n);recordVisit(n)
- change('完成'+residents[n][2]+'的委託',4,2,0,0,residents[n][7])
+ change('完成'+residents[n][2]+'的委託',4,2,0,0,residents[n][7],4)
  show('委託完成',residents[n][7]+'<p>現金 +4 元，心情 +2</p>',[['繼續前往'+places[i],()=>{box.close();visit(i)}],['留在街上',closeBox]])
  return true
 }
@@ -58,5 +58,5 @@ function portrait(n){
  ${n%3===0?'<circle cx="36" cy="11" r="5" fill="'+color+'"/>':n%3===1?'<path d="M5 15Q8 -9 40 8l3 7H4" fill="'+color+'"/>':'<g fill="none"><circle cx="17" cy="24" r="6"/><circle cx="31" cy="24" r="6"/></g>'}</svg>`
 }
 function npcPins(){
- return residents.map(([x,y,name],n)=>'<button class="npc" style="left:'+x+'px;top:'+y+'px" onclick="go('+(6+n)+')"><span>'+(doneToday(n)?'✓ ':s.jobs?.includes(n)?'✉ ':'… ')+name+'</span>'+portrait(n)+'</button>').join('')
+ return residents.map(([x,y,name],n)=>'<button class="npc" style="left:'+x+'px;top:'+y+'px" onclick="go('+(gates.length+n)+')"><span>'+(doneToday(n)?'✓ ':s.jobs?.includes(n)?'✉ ':'… ')+name+'</span>'+portrait(n)+'</button>').join('')
 }
