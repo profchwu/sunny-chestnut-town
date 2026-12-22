@@ -8,7 +8,7 @@ const blocks=[
  [310,1170,208,182,'rose'],[1180,1110,224,166,'toys'],[2220,1220,244,171,'grill'],
  [1030,1940,194,153,'diner'],[236,2220,162,142,'rose'],[1290,2370,224,186,'home'],
  [1820,2020,206,166,'blue'],[2290,2240,245,208,'casino'],[3330,520,238,190,'home'],
- [3600,1170,172,142,'blue'],[3080,2360,206,184,'rose'],[1090,837,214,162,'seven'],[1770,1770,226,160,'family']]
+ [3600,1170,172,142,'blue'],[3080,2360,206,184,'rose'],[1090,837,214,162,'seven'],[1770,1770,226,160,'family'],[846,1070,205,166,'pens'],[1240,1820,214,180,'pets']]
 const bridges=[600,1320,2180]
 const lawns=[[75,760,500,900],[965,1400,1250,1580],[1440,800,1760,930],[1980,1570,2310,1700],
  [200,1540,443,1650],[820,2240,1030,2400],[3010,765,3490,902],[2950,1520,3240,1660],[3560,1860,3790,2060]]
@@ -61,7 +61,7 @@ function paintTown(){
  }
  function house([x,y,w,h,type]){
   const left=x-w/2,top=y-h,bottom=y-22,eave=top+h*.49
-  const roof=({casino:'#5f4991',grill:'#bc4333',toys:'#a663ad',diner:'#bd492c',books:'#2b8270',ticker:'#665692',bank:'#487ea3',blue:'#458798',rose:'#ba5267',flower:'#42885c',school:'#c34837'})[type]||'#d86033'
+  const roof=({pens:'#3d98aa',pets:'#d77b48',casino:'#5f4991',grill:'#bc4333',toys:'#a663ad',diner:'#bd492c',books:'#2b8270',ticker:'#665692',bank:'#487ea3',blue:'#458798',rose:'#ba5267',flower:'#42885c',school:'#c34837'})[type]||'#d86033'
   const stall=['flower','fruit','grill'].includes(type)
   rect(left+6,top+36,w+12,h-45,'#49341e36',14)
   rect(left+10,top+30,w-20,h-52,stall?'#9d6237':cream,5,ink)
@@ -222,6 +222,20 @@ function paintTown(){
   if(type==='casino'){
    rect(x-26,Y-16,52,52,cream,9,ink)
    for(let [u,v] of [[0,0],[-14,-14],[14,14],[14,-14],[-14,14]])oval(x+u,Y+10+v,5,5,'#bc383f')
+  }
+  if(type==='pens'||type==='pets'){
+   for(let k=0;k<10;k++)rect(x-w/2+k*w/10,Y+48,w/10,19,k%2?cream:(type==='pens'?'#42a5ab':'#f19b59'),6,ink)
+   rect(x-42,Y-28,84,60,cream,15,ink)
+   if(type==='pens'){
+    for(let j=0;j<3;j++){
+     const X=x-17+j*17
+     rect(X-6,Y-11,12,33,['#e5624a','#ffc844','#53ad88'][j],2,ink)
+     line(X-5,Y-11,X,Y-21,ink,3);line(X+5,Y-11,X,Y-21,ink,3)
+    }
+   }else{
+    oval(x,Y+11,17,12,'#a55437')
+    for(let j of [-22,-8,8,22])oval(x+j,Y-13+Math.abs(j)*.36,6,8,'#a55437')
+   }
   }
   if(type==='toys'){
    for(let k=0;k<10;k++)rect(x-w/2+k*w/10,Y+44,w/10,18,k%2?'#ffd249':'#fff1ce',6,ink)

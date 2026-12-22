@@ -117,26 +117,4 @@ const toys=[
  ['抱抱小熊',28,8,0,'抱著小熊休息，給自己一點放鬆時間。','<g fill="#efad58"><circle cx="11" cy="11" r="8"/><circle cx="39" cy="11" r="8"/><circle cx="25" cy="26" r="20"/></g><ellipse cx="25" cy="34" rx="10" ry="7" fill="#fff1cd"/><path d="M17 21v4m16-4v4m-10 6h4" stroke-width="4"/>'],
  ['木製小火車',42,7,2,'設計車站路線，算算每站上車的人數。','<path fill="#4aa684" d="M4 11h18v13h16v-9h5v21H4Z"/><path fill="#ffb63b" d="M3 6h21v6H3zM9 16h8v8H9Z"/><circle fill="#ee7551" cx="13" cy="37" r="7"/><circle fill="#ee7551" cx="36" cy="37" r="7"/>']
 ]
-function playthings(){
- return (s.toys||[]).map(k=>{
-  const [name,,mood,learn,why]=toys[k]
-  const used=s.played?.[k]===s.day
-  return ['玩'+name,()=>{
-   if(s.played?.[k]===s.day)return
-   s.played??={};s.played[k]=s.day
-   change('玩'+name,0,mood,learn,0,why);feedback()
-  },used?'今天玩過了，明天可以再玩':'心情 '+moodEffect(mood)+(learn?'・知識 +'+learn:'')+'，玩具會保留',used]
- })
-}
-function toyStore(){
- show('小熊玩具店','<p>現金 '+s.cash+' 元・每款只能買一個。買完可在背包每天玩一次，不能轉賣。</p><small>店長小提醒：先留下明天需要的錢，再挑喜歡的玩具。</small>',
- [...toys.map(([name,cost,mood,learn,,picture],k)=>{
- const owned=s.toys?.includes(k)
- return ['<svg viewBox="0 0 50 50" style="float:left;margin-right:.7em" stroke="#553829" stroke-width="2" aria-hidden="true">'+picture+'</svg>'+name+'・'+cost+' 元',()=>{
- if(s.cash<cost||s.toys?.includes(k))return
- s.toys??=[];s.toys.push(k)
- change('買'+name,-cost,0,0,0,'玩具已放進背包。買玩具是消費，不計入淨資產。')
- show('帶回了'+name,'<p>花了 '+cost+' 元，現金剩 '+s.cash+' 元。</p>'+balance(),[['打開背包',()=>tool(1)],['繼續逛',toyStore],['離開',closeBox]])
- },owned?'已經擁有':s.cash<cost?'現金不足':'現金 −'+cost+' 元・玩時心情最多 +'+mood+(learn?'・知識 +'+learn:'')+'，買後剩 '+(s.cash-cost)+' 元',owned||s.cash<cost]
- }),['打開背包',()=>tool(1)]])
-}
+function toyStore(){return catalog('toys')}

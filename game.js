@@ -4,9 +4,9 @@ const fresh=()=>({days:[],day:1,cash:100,bank:0,mood:70,learn:0,energy:5,debt:0,
 let s=fresh(),saved=true
 try{s=JSON.parse(localStorage.getItem(key))||s}catch{saved=false}
 const price=()=>[20,16,22,19,14,18,23,20,15,12,17,24,18,21][s.day-1]
-const total=()=>s.cash+s.bank+s.units*price()+portfolio()+propertyValue()-s.debt
+const total=()=>s.cash+savings()+s.units*price()+portfolio()+propertyValue()-s.debt
 const delta=n=>n>0?'+'+n:String(n)
-const balance=()=>`現金 ${s.cash} ＋ 存款 ${s.bank} ＋ 花田 ${s.units*price()} ＋ 股票 ${portfolio()} ＋ 房產 ${propertyValue()} − 欠款 ${s.debt} ＝ 淨資產 ${total()} 元`
+const balance=()=>`現金 ${s.cash} ＋ 活存 ${s.bank} ＋ 定存 ${lockedCash()} ＋ 花田 ${s.units*price()} ＋ 股票 ${portfolio()} ＋ 房產 ${propertyValue()} − 欠款 ${s.debt} ＝ 淨資產 ${total()} 元`
 const icons=[
 '<circle cx="16" cy="16" r="10" fill="#ffbf37"/><path d="M16 1v4m0 22v4M1 16h4m22 0h4M5 5l3 3m16 16 3 3M5 27l3-3M24 8l3-3"/>',
 '<circle cx="16" cy="16" r="13" fill="#ffbd28"/><circle cx="16" cy="16" r="9" fill="#ffdf62"/><path d="M16 10v12m-4-9h8m-8 5h8"/>',
@@ -27,17 +27,18 @@ trackLedger()
 $('paper').innerHTML='<small>晴栗日報 N・第 '+s.day+' 天</small>'+edition()[0]
 save()
 $('hud').innerHTML=`<button class="plate date" onclick="academy()" title="查看等級與升級考">${icon(0)}<div><small>晴栗鎮${key.endsWith('-demo')?'試玩':''} · ${s.phase==='school'?'早晨':'放學後'}</small>第 <b class="big">${s.day}</b> / 14 天 · Lv.${rank()}</div></button>
-<div class="plate stats">${['現金','存款','心情','知識','體力'].map((t,i)=>`<div class="stat">${icon(i+1)}<div><small>${t}</small><b class="big">${[s.cash,s.bank,s.mood,s.learn,s.energy+'/5'][i]}</b></div></div>`).join('')}</div>
+<div class="plate stats">${['現金','存款','心情','知識','體力'].map((t,i)=>`<div class="stat">${icon(i+1)}<div><small>${t}</small><b class="big">${[s.cash,savings(),s.mood,s.learn,s.energy+'/5'][i]}</b></div></div>`).join('')}</div>
 <button onclick="menu()" aria-label="選單">${icon(9)}</button>`
 $('spots').innerHTML=pins()
 $('locals').innerHTML=npcPins()
+renderBuddy()
 camera()
 $('task').innerHTML='<small>◆ 今日任務　·　淨資產 '+total()+' 元</small>'+(s.phase==='school'?'先去學校・找路人按 F 交談':'自由探索・靠近路人按 F')+(!saved?'（無法存檔）':'')
 $('tools').innerHTML=['地圖 M','背包 B','手帳 J','任務 K'].map((t,i)=>`<button onclick="tool(${i})">${i===3?icon(1):icon(i+6)}${t}</button>`).join('')
 }
 // Format text nodes only. Preserve SVG paths, attributes and arithmetic in quiz questions.
 function effects(html){
- return html.split(/(<[^>]+>)/g).map(part=>part.startsWith('<')?part:part.replace(/(?:跑腿費|完成可得|回收可得|交件領|限時獎金|答對可賺|已領取|加薪|工作可賺)\s*\d+ 元|\d+ 元跑腿費/g,v=>'<strong class="effect gain">'+v+'</strong>').replace(/(現金|知識|體力|心情|存款|欠款|房產|薪水|持股|持有份數|淨資產|香腸|今日淨變化|比出發時|市值變化|較昨日)(最多)?\s*([+−-]\d+|0(?![\d/]))(\s*[元股根])?/g,
+ return html.split(/(<[^>]+>)/g).map(part=>part.startsWith('<')?part:part.replace(/(?:跑腿費|完成可得|回收可得|交件領|限時獎金|答對可賺|已領取|加薪|工作可賺)\s*\d+ 元|\d+ 元跑腿費/g,v=>'<strong class="effect gain">'+v+'</strong>').replace(/(現金|知識|體力|心情|親密度|飼料|定存|存款|欠款|房產|薪水|持股|持有份數|淨資產|香腸|今日淨變化|比出發時|市值變化|較昨日)(最多)?\s*([+−-]\d+|0(?![\d/]))(\s*[元股根])?/g,
  (whole,stat,max,n)=>{const style=n==='0'?'flat':(n.startsWith('+')!==(stat==='欠款'))?'gain':'loss'
  return '<strong class="effect '+style+'">'+whole+'</strong>'
  })).join('')
@@ -45,8 +46,8 @@ function effects(html){
 let pending='',locked=false
 let lastLedger
 function trackLedger(){
- const current=[s.bank,s.debt,propertyValue(),s.units,shares(0)+shares(1),s.links||0,total()]
- const tags=['存款','欠款','房產','持有份數','持股','香腸','淨資產']
+ const current=[s.bank,s.debt,propertyValue(),s.units,shares(0)+shares(1),s.links||0,total(),lockedCash()]
+ const tags=['存款','欠款','房產','持有份數','持股','香腸','淨資產','定存']
  const changes=lastLedger?current.map((v,i)=>v===lastLedger[i]?'':tags[i]+' '+delta(v-lastLedger[i])).filter(Boolean):[]
  lastLedger=current
  return changes
@@ -108,6 +109,8 @@ if(i!==0)return show('先去上學','放學後就可以到「'+places[i]+'」活
 if(!s.pre.length){s.phase='pre';render();return test()}
 s.phase='event';change('上學與零用錢',20,0,1,-1);return eventDay()
 }
+if(i===penShop)return catalog('pens')
+if(i===petShop)return petStore()
 if(i>=firstMart)return miniMart(i)
 if(i>=firstBin)return searchBin(i)
 if(i>=firstHome)return houseOffer(i)
@@ -133,7 +136,8 @@ pending='';box.close()
 }
 function settle(){
 s.phase='night'
-if(s.day%7===0)change('銀行結息',Math.floor(s.bank/20),0,0,0,'每滿 20 元存款，領 1 元現金。這是遊戲規則。')
+if(s.day%7===0)change('銀行結息',demandYield(s.bank),0,0,0,'每滿 20 元存款，領 1 元現金。這是遊戲規則。')
+releaseTerm()
 s.days.push({value:total(),text:balance(),mood:s.mood,learn:s.learn,energy:s.energy})
 render();night()
 }
@@ -153,10 +157,10 @@ intro+='。買完到背包使用。'
 for(let [item,c] of Object.entries(items))offer('買'+item,items[item][1],-c[0],0,0,0,'已放入背包。物品不能換回現金，不計入淨資產。',()=>s.bag.push(item))
 }
 if(i===1){
-intro+='<p>第 7、14 天日結，每存滿 20 元就送 1 元現金。借款限一筆，每次借 20 元，含費用要還 22 元。第 14 天日結前可隨時還，結局未還會扣除欠款。</p><small>利息與借款都是遊戲示範。</small>'
+intro+=ratePanel()+'<p>借款限一筆，每次借 20 元，含費用要還 22 元。第 14 天日結前可隨時還，結局未還會扣除欠款。</p><small>利息與借款都是遊戲示範。</small>'
 for(let n of [10,50]){
-offer('存入 '+n+' 元','存款 +'+n,-n,0,0,0,'錢換了位置，淨資產不變。',()=>s.bank+=n)
-offer('提領 '+n+' 元','存款 −'+n,n,0,0,0,'領出自己的錢，淨資產不變。',()=>s.bank-=n,s.bank<n?'存款不足':'')
+offer('存入 '+n+' 元活存','存款 +'+n,-n,0,0,0,'錢換了位置，淨資產不變。',()=>s.bank+=n)
+offer('提領 '+n+' 元活存','存款 −'+n,n,0,0,0,'領出自己的錢，淨資產不變。',()=>s.bank-=n,s.bank<n?'存款不足':'')
 }
 if(!s.debt)offer('借 20 元','欠款 +22，淨資產 −2',20,0,0,0,'多了 20 元現金，也要還 22 元。先留好還款的錢。',()=>s.debt=22,needs(3))
 else offer('還清 22 元','欠款 −22',-22,0,0,0,'還款後欠款歸零，借款時已算入費用。',()=>s.debt=0)
@@ -184,7 +188,7 @@ return s.days.map((a,i)=>'<details><summary>第 '+(i+1)+' 天　淨資產 '+a.va
 function tool(i){
 if(i===3)return board()
 if(!i)return mapView()
-if(i===1)return show('小栗的背包',(s.bag.length||s.toys?.length||s.links||s.scraps?.length)?'體力最高 5，心情最高 100。':'背包空空的，放學後去果香商店或小熊玩具店看看吧。',streetBag().concat(playthings(),[...new Set(s.bag)].map(t=>['使用'+t+' × '+s.bag.filter(v=>v===t).length,()=>{s.bag.splice(s.bag.indexOf(t),1);change('使用'+t,0,t==='花束'?8:0,0,t==='蘋果'?1:t==='花束'?0:3,'用掉一件物品，超過上限的部分不累積。');feedback()},t==='花束'?'心情 '+moodEffect(8):'體力 '+energyEffect(t==='蘋果'?1:3),t==='花束'?s.mood===100:s.energy===5])))
+if(i===1)return show('小栗的背包',(s.bag.length||s.feed||s.pens?.length||s.petList?.length||s.toys?.length||s.links||s.scraps?.length)?'體力最高 5，心情最高 100。':'背包空空的，放學後去文具店、玩具店或寵物店看看吧。',streetBag().concat(usable('toys'),usable('pens'),[...new Set(s.bag)].map(t=>['使用'+t+' × '+s.bag.filter(v=>v===t).length,()=>{s.bag.splice(s.bag.indexOf(t),1);change('使用'+t,0,t==='花束'?8:0,0,t==='蘋果'?1:t==='花束'?0:3,'用掉一件物品，超過上限的部分不累積。');feedback()},t==='花束'?'心情 '+moodEffect(8):'體力 '+energyEffect(t==='蘋果'?1:3),t==='花束'?s.mood===100:s.energy===5]),[['寵物與換裝 P',wardrobe,'餵食、陪玩、切換夥伴與主角配件']]))
 show('理財手帳・第 '+s.day+' 天','<progress max="14" value="'+s.days.length+'"></progress> 已完成 '+s.days.length+' 天<div class="note">'+balance()+ownedList()+'</div>花田 '+s.units+' 份，今日每份 '+price()+' 元。'+income()+(s.shift?'<button onclick="go('+s.shift.shop+')">繼續工作・'+stores[s.shift.shop].job+'</button>':'')+errands()+'<h3>今天的紀錄</h3>'+(records(s.day)||'還沒開始活動。')+diary())
 }
 const disclaimer='<small>自編示範題，未經驗證，非正式量表。第 1 題依規劃書所錄 Jin 等人（2025）公開摘錄改寫，選項自編。DOI 10.1177/10497315251378023。第 8、9 題參考 Batty 等人（2015）問卷的利息與選擇取捨概念。第 2 至 10 題皆自編。只在本機記錄遊戲進度，不收集個資。</small>'
@@ -210,7 +214,7 @@ out+='<p>'+(stage==='pre'?'前測':'後測')+'　答對 '+ok+'・答錯 '+(arr.l
 out+='<small>每題答對得一分。相同題目可能因熟悉而進步，不能據此推論成效。遊戲知識值和行為另列，不計入測驗。</small>'
 dims.forEach((d,i)=>{
 let list=s.log.filter(a=>a.d===i)
-const actions=[/領薪$|・活動獎金$|^完成.+的委託$/,/^(存入|提領) \d+ 元$/,/^買(?!一份)|^享用/,/^(借 20 元|還清 22 元)$/,/^(賭場|賭香腸|防詐|受騙|買入一股|賣出一股|買一份|賣一份|買入.+ 股|賣出.+ 股)/]
+const actions=[/領薪$|・活動獎金$|^完成.+的委託$/,/^(存入|提領|開立定存) \d+ 元(活存)?$|^(提前解約|定存到期)$/,/^買(?!一份)|^享用/,/^(借 20 元|還清 22 元)$/,/^(賭場|賭香腸|防詐|受騙|買入一股|賣出一股|買一份|賣一份|買入.+ 股|賣出.+ 股)/]
 const other=s.log.filter(a=>a.d==null&&(a.topic===i||actions[i].test(a.label))&&!(i===2&&/^買入/.test(a.label)))
 out+='<div class="note"><b>'+d+'</b>'
 for(let stage of ['pre','post']){
@@ -229,8 +233,59 @@ function restart(){
 show('確定重新開始？','本機這一輪的選擇和測驗紀錄會被清除。',[['保留進度',()=>s.phase==='end'?ending():box.close()],['清除紀錄並重玩',()=>{s=fresh();render();box.close()}]],true)
 }
 function menu(){
-show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。小熊玩具店在學校南邊，購買後按 B 玩玩具。地圖下方可找住宅和垃圾桶。紫色骰子屋和香腸攤提供虛擬風險體驗。被汽車或腳踏車撞到會扣體力 1、心情 5。按 L 查看等級與升級考，K 任務板每天都有可能賺錢或賠錢的理財任務。H 自動回家睡覺、K 接任務、N 看新聞、M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
+show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。學校南邊有彩筆文具店和小熊玩具店，住宅區有毛球寵物店。按 B 使用物品，P 餵食或換裝。地圖下方可找住宅和垃圾桶。紫色骰子屋和香腸攤提供虛擬風險體驗。被汽車或腳踏車撞到會扣體力 1、心情 5。按 L 查看等級與升級考，K 任務板每天都有可能賺錢或賠錢的理財任務。H 自動回家睡覺、K 接任務、N 看新聞、M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
 }
+// Classroom rates are per game period. Only the demand account earns on days 7 and 14.
+const lockedCash=()=>s.term?.amount||0
+const savings=()=>s.bank+lockedCash()
+const demandYield=amount=>Math.floor(amount/20)
+const termYield=amount=>Math.floor(amount/10)
+function ratePanel(){
+ const end=s.term?.due||s.day+5
+ return `<div class="rates">
+ <section><b>活存　5%</b><small>每次結息・第 7、14 天日結<br>可隨時提領</small>${s.bank} 元<br>預計利息 ${demandYield(s.bank)} 元</section>
+ <section><b>定存　10%</b><small>存滿 5 天・到期一次付息<br>提前解約無利息</small>${lockedCash()} 元<br>${s.term?'第 '+end+' 天領回 '+(lockedCash()+termYield(lockedCash()))+' 元':'50 元可賺 5 元'}</section>
+ </div><small>遊戲示範利率，非年利率。活存不足 1 元的利息捨去。</small>
+ <button onclick="interestClass()">利率小教室・試算利息</button>
+ <button onclick="termDesk()">${s.term?'查看定存與解約':'辦理定存・5 天期'}<small>${s.term?'第 '+end+' 天日結到期':needs(2)||(end>14?'剩餘天數不足':'用現金存入，當天不計')}</small></button>`
+}
+function interestClass(sum=50){
+ const interest=demandYield(sum),gain=termYield(sum)
+ show('利率小教室','<p>存進去的錢叫「本金」。銀行多給你的錢叫「利息」。利率表示每 100 元本金，在約定的時間內能得到多少利息。</p><div class="note">利息 ＝ 本金 × 利率<br>本金加利息就是本利和。</div>'+
+ '<p>試算本金 '+sum+' 元</p><p>活存每次結息 5%<br>'+sum+' × 5 ÷ 100 ＝ '+sum/20+' 元，取整數後領 '+interest+' 元。合計 '+(sum+interest)+' 元。</p>'+
+ '<p>定存 5 天共 10%<br>'+sum+' × 10 ÷ 100 ＝ '+gain+' 元。到期共領 '+(sum+gain)+' 元。</p>'+
+ '<small>以上只比較各結息一次。活存第 7、14 天按當晚餘額計算，利息另付現金。定存要等 5 天，若明天要付車錢，先留在現金或活存。遊戲利率不代表真實銀行利率。</small>',
+ [...[20,50,100].map(n=>['試算 '+n+' 元',()=>interestClass(n),'不會扣錢',sum===n]),['回銀行',()=>activity(1)]])
+}
+function termDesk(){
+ if(s.term){
+  const {amount,due}=s.term
+  return show('我的定存',ratePanelSummary(amount,due),[['保留到期',()=>activity(1)],['提前解約，取回本金',()=>{
+   if(!s.term)return
+   delete s.term;change('提前解約',amount,0,0,0,'本金全額退還，未到期不付利息。');feedback()
+  },'現金 +'+amount+' 元・定存 −'+amount+' 元・放棄 '+termYield(amount)+' 元利息']])
+ }
+ const due=s.day+5
+ show('五天期定存','<p>現金 '+s.cash+' 元・每次限一筆。存滿 5 天領 10% 利息，本金和利息一起回到現金。提前解約只退本金。</p>'+
+ (due<=14?'第 '+due+' 天日結到期。':'旅程只到第 14 天，已無法新開定存。'),
+ [...[20,50,100].map(amount=>{
+  const reason=needs(2)||(due>14?'剩餘天數不足':s.cash<amount?'現金不足':'')
+  return ['定存 '+amount+' 元',()=>{
+   if(reason||s.term||s.cash<amount||s.phase!=='free'||!atShop(1))return
+   s.term={amount,due};change('開立定存 '+amount+' 元',-amount,0,0,0,'第 '+due+' 天日結到期，利息 '+termYield(amount)+' 元。本金仍算在淨資產內。');feedback()
+  },reason||'現金 −'+amount+' 元・定存 +'+amount+' 元・到期利息 '+termYield(amount)+' 元',!!reason]
+ }),['回銀行',()=>activity(1)]])
+}
+function ratePanelSummary(amount,due){
+ return '<div class="note">本金 '+amount+' 元・5 天利率 10%<br>第 '+due+' 天日結，本利合計 '+(amount+termYield(amount))+' 元。</div>'
+}
+function releaseTerm(){
+ if(!s.term||s.term.due>s.day)return
+ const principal=lockedCash(),interest=termYield(principal)
+ delete s.term
+ change('定存到期',principal+interest,0,0,0,'本金 '+principal+' 元轉回現金，實際賺到 '+interest+' 元利息。')
+}
+
 setupRoads()
 render()
 if(s.phase==='event')eventDay()

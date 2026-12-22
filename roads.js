@@ -78,6 +78,7 @@ function camera(){
  kid.style.transform='translate3d('+s.x+'px,'+s.y+'px,0)'
  world.style.setProperty('--unit',1/scale)
  $('locator').style.cssText='left:'+s.x/38.4+'%;top:'+s.y/25.6+'%'
+ followBuddy()
  const aim=s.phase==='school'?0:4
  const [gx,gy]=gates[aim],angle=Math.atan2(gy-s.y,gx-s.x)
  const arrow='→↘↓↙←↖↑↗'[(Math.round(angle*4/Math.PI)+8)%8]
@@ -197,6 +198,7 @@ function setupRoads(){
   }
   if(e.repeat)return
   if(k==='h'&&s.phase==='free')return go(4)
+  if(k==='p')return wardrobe()
   if(k==='l')return academy()
   if(k==='k')return board()
   if(k==='n')return newspaper()
