@@ -73,7 +73,7 @@ for(let i=0;i<gates.length;i++){
  assert.equal(frame,0);assert.equal(distance([s.x,s.y],gates[i]),0)
 }
 `)
-console.log('PASS 380 routes, diagonal, sliding, bridge, walls, migration, 5/10/30/60/120fps, arrival')
+console.log('PASS 420 routes, diagonal, sliding, bridge, walls, migration, 5/10/30/60/120fps, arrival')
 a.run("s=fresh();meet(0)");a.click(0);a=boot()
 a.run("assert.ok(s.jobs.includes(0));s.day++;visit(0);assert.equal(s.cash,104);assert.equal(s.jobs.length,0);assert.equal(deliver(0),false);meet(0)")
 assert.equal(a.modal.buttons.length,0)
@@ -94,7 +94,7 @@ globalThis.requestAnimationFrame=()=>1
 globalThis.cancelAnimationFrame=()=>{}
 globalThis.document.getElementById=()=>({classList:{toggle(){},remove(){}},style:{setProperty(){}}})
 
-for(let i of [9,0,1,2,3,4,6,7,8]){
+for(let i of [10,0,1,2,3,4,6,7,8,9]){
  const begin=clock
  go(i)
  for(let j=0;j<3000&&frame;j++){clock+=1000/60;tick(clock)}
@@ -191,4 +191,12 @@ s.log.push({day:5,label:'完成小葵的委託',detail:'現金 +4・心情 +2',p
 assert.equal(wages(),110)
 `)
 console.log('PASS legacy delivery earnings, no duplicate cash, pending/claimed/expired news')
+a.run("s=fresh();s.phase='free';visit(9)")
+a.click(1);a=boot();a.run('assert.equal(total(),82);tool(1)');a.click(0)
+a.run("assert.equal(s.learn,1);assert.equal(s.mood,74);tool(1)");assert.ok(a.modal.buttons[0].disabled)
+a.run("s.day++;tool(1)");a.click(0);a.run("assert.equal(s.learn,2);visit(9)");assert.ok(a.modal.buttons[1].disabled)
+a.run("s.cash=0;visit(9)");assert.ok(a.modal.buttons.slice(0,4).every(b=>b.disabled))
+a.run("s.cash=100;visit(1)");a.click(0);a.run('visit(1)');a.click(4);a.run('visit(8)');a.click(0)
+a.run("for(let label of ['存入 10 元','借 20 元','買入果園食品','買拼圖方塊'])assert.ok(report().includes(label))")
+console.log('PASS toy purchase, ownership, next-day reuse and activity feedback')
 

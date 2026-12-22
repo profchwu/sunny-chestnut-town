@@ -70,6 +70,7 @@ if(i!==0)return show('先去上學','放學後就可以到「'+places[i]+'」活
 if(!s.pre.length){s.phase='pre';render();return test()}
 s.phase='event';change('上學與零用錢',20,0,1,-1);return eventDay()
 }
+if(i===9)return toyStore()
 if(i===8)return exchange()
 if(i===4)return show('回家休息','<p>'+balance()+'</p>日結後不能再進行今天的活動。',[['結束今天',settle,s.day===14?'進入後測與回顧':'睡一覺，明早體力全滿',false,true]])
 activity(i)
@@ -136,7 +137,7 @@ return s.days.map((a,i)=>'<details><summary>第 '+(i+1)+' 天　淨資產 '+a.va
 function tool(i){
 if(i===3)return board()
 if(!i)return mapView()
-if(i===1)return show('小栗的背包',s.bag.length?'體力最高 5，心情最高 100。':'背包空空的，放學後去果香商店看看吧。',[...new Set(s.bag)].map(t=>['使用'+t+' × '+s.bag.filter(v=>v===t).length,()=>{s.bag.splice(s.bag.indexOf(t),1);change('使用'+t,0,t==='花束'?8:0,0,t==='蘋果'?1:t==='花束'?0:3,'用掉一件物品，超過上限的部分不累積。');feedback()},items[t][1],t==='花束'?s.mood===100:s.energy===5]))
+if(i===1)return show('小栗的背包',(s.bag.length||s.toys?.length)?'體力最高 5，心情最高 100。':'背包空空的，放學後去果香商店或小熊玩具店看看吧。',playthings().concat([...new Set(s.bag)].map(t=>['使用'+t+' × '+s.bag.filter(v=>v===t).length,()=>{s.bag.splice(s.bag.indexOf(t),1);change('使用'+t,0,t==='花束'?8:0,0,t==='蘋果'?1:t==='花束'?0:3,'用掉一件物品，超過上限的部分不累積。');feedback()},items[t][1],t==='花束'?s.mood===100:s.energy===5])))
 show('理財手帳・第 '+s.day+' 天','<progress max="14" value="'+s.days.length+'"></progress> 已完成 '+s.days.length+' 天<div class="note">'+balance()+'</div>花田 '+s.units+' 份，今日每份 '+price()+' 元。'+income()+(s.shift?'<button onclick="go('+s.shift.shop+')">繼續工作・'+stores[s.shift.shop].job+'</button>':'')+errands()+'<h3>今天的紀錄</h3>'+(records(s.day)||'還沒開始活動。')+diary())
 }
 const disclaimer='<small>自編示範題，未經驗證，非正式量表。第 1 題依規劃書所錄 Jin 等人（2025）公開摘錄改寫，選項自編。DOI 10.1177/10497315251378023。第 8、9 題參考 Batty 等人（2015）問卷的利息與選擇取捨概念。第 2 至 10 題皆自編。只在本機記錄遊戲進度，不收集個資。</small>'
@@ -162,12 +163,14 @@ out+='<p>'+(stage==='pre'?'前測':'後測')+'　答對 '+ok+'・答錯 '+(arr.l
 out+='<small>每題答對得一分。相同題目可能因熟悉而進步，不能據此推論成效。遊戲知識值和行為另列，不計入測驗。</small>'
 dims.forEach((d,i)=>{
 let list=s.log.filter(a=>a.d===i)
+const actions=[/領薪$|・活動獎金$|^完成.+的委託$/,/^(存入|提領) \d+ 元$/,/^買(?!一份)|^享用/,/^(借 20 元|還清 22 元)$/,/^(買入一股|賣出一股|買一份|賣一份|買入.+ 股|賣出.+ 股)/]
+const other=s.log.filter(a=>a.d==null&&actions[i].test(a.label)&&!(i===2&&/^買入/.test(a.label)))
 out+='<div class="note"><b>'+d+'</b>'
 for(let stage of ['pre','post']){
 let arr=s[stage],qs=quiz.map((q,k)=>k).filter(k=>quiz[k][0]===i)
 if(arr.length)out+='　'+(stage==='pre'?'前':'後')+' '+qs.filter(k=>arr[k]===quiz[k][3]).length+'/'+qs.length
 }
-out+='<p>遊戲行為・'+list.length+' 次</p>'+list.map(a=>'<small>第 '+a.day+' 天・'+a.label+'。'+a.why+'</small>').join('')+'<p>下次試試看：'+tips[i]+'</p></div>'
+out+='<p>校園選擇・'+list.length+' 次</p>'+list.map(a=>'<small>第 '+a.day+' 天・'+a.label+'。'+a.why+'</small>').join('')+(other.length?'<details><summary>自由活動・'+other.length+' 次</summary>'+other.map(a=>'<p>第 '+a.day+' 天・'+a.label+'<small>'+a.detail+'</small></p>').join('')+'</details>':'')+'<p>下次試試看：'+tips[i]+'</p></div>'
 })
 if(s.post.length===quiz.length)out+='<details><summary>逐題看解答</summary>'+quiz.map(([,q,o,r,w],i)=>'<p>'+q+'<small>前測 '+(o[s.pre[i]]||'不知道')+'／後測 '+(o[s.post[i]]||'不知道')+'</small>答案 '+o[r]+'。'+w+'</p>').join('')+'</details>'
 return out+disclaimer
@@ -179,7 +182,7 @@ function restart(){
 show('確定重新開始？','本機這一輪的選擇和測驗紀錄會被清除。',[['保留進度',()=>s.phase==='end'?ending():box.close()],['清除紀錄並重玩',()=>{s=fresh();render();box.close()}]],true)
 }
 function menu(){
-show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。K 接任務、N 看新聞、M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
+show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。小熊玩具店在學校南邊，購買後按 B 玩玩具。K 接任務、N 看新聞、M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
 }
 setupRoads()
 render()

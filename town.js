@@ -1,11 +1,11 @@
 // All map features use world pixels. Doors mark the foot of each building.
 const W=3840,H=2560,spawn=[710,2050]
-const gates=[[660,480],[2060,480],[1770,1320],[3340,2030],[530,1970],[2730,1320],[1030,1940],[1170,510],[2420,490]]
+const gates=[[660,480],[2060,480],[1770,1320],[3340,2030],[530,1970],[2730,1320],[1030,1940],[1170,510],[2420,490],[1180,1110]]
 const blocks=[
  [660,480,412,248,'school'],[2060,480,364,235,'bank'],[1770,1320,282,168,'fruit'],
  [3340,2030,280,162,'flower'],[530,1970,226,182,'home'],
  [250,490,172,150,'blue'],[1170,510,218,182,'books'],[1590,440,198,165,'home'],[2420,490,170,148,'ticker'],
- [310,1170,208,182,'rose'],[1180,1110,224,166,'blue'],[2220,1220,244,171,'flower'],
+ [310,1170,208,182,'rose'],[1180,1110,224,166,'toys'],[2220,1220,244,171,'flower'],
  [1030,1940,194,153,'diner'],[236,2220,162,142,'rose'],[1290,2370,224,186,'home'],
  [1820,2020,206,166,'blue'],[2290,2240,245,208,'rose'],[3330,520,238,190,'home'],
  [3600,1170,172,142,'blue'],[3080,2360,206,184,'rose']]
@@ -58,7 +58,7 @@ function paintTown(){
  }
  function house([x,y,w,h,type]){
   const left=x-w/2,top=y-h,bottom=y-22,eave=top+h*.49
-  const roof=({diner:'#bd492c',books:'#2b8270',ticker:'#665692',bank:'#487ea3',blue:'#458798',rose:'#ba5267',flower:'#42885c',school:'#c34837'})[type]||'#d86033'
+  const roof=({toys:'#a663ad',diner:'#bd492c',books:'#2b8270',ticker:'#665692',bank:'#487ea3',blue:'#458798',rose:'#ba5267',flower:'#42885c',school:'#c34837'})[type]||'#d86033'
   const stall=['flower','fruit'].includes(type)
   rect(left+6,top+36,w+12,h-45,'#49341e36',14)
   rect(left+10,top+30,w-20,h-52,stall?'#9d6237':cream,5,ink)
@@ -166,6 +166,13 @@ function paintTown(){
  for(let h of blocks){
   house(h)
   const [x,y,w,hgt,type]=h,Y=y-hgt+18
+  if(type==='toys'){
+   for(let k=0;k<10;k++)rect(x-w/2+k*w/10,Y+44,w/10,18,k%2?'#ffd249':'#fff1ce',6,ink)
+   for(let X of [x-23,x+23])oval(X,Y-15,12,12,'#d68844',ink)
+   oval(x,Y,28,24,'#f2b564',ink)
+   for(let X of [x-11,x+11])oval(X,Y-3,3,4,ink)
+   oval(x,Y+8,12,8,cream);oval(x,Y+5,5,4,ink)
+  }
   if(type==='diner'){
    for(let j=0;j<10;j++)rect(x-w/2+j*w/10,Y+36,w/10,24,j%2?cream:'#db4c34',5,ink)
    oval(x,Y,34,16,cream,ink);oval(x,Y,24,11,'#f8b44b')
