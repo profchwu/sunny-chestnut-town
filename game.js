@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id), box=document.querySelector('dialog'), key='sunnyChestnut10'
 const places=['橡果學校','晴栗銀行','果香商店','花田投資','回家','溪畔小橋']
 
-const fresh=()=>({days:[],day:1,cash:100,bank:0,mood:70,learn:0,energy:5,debt:0,units:0,bag:[],log:[],phase:'school',streets:true,x:769,y:520,pre:[],post:[]})
+const fresh=()=>({days:[],day:1,cash:100,bank:0,mood:70,learn:0,energy:5,debt:0,units:0,bag:[],log:[],phase:'school',meadow:true,x:745,y:483,pre:[],post:[]})
 let s=fresh(),saved=true
 try{s=JSON.parse(localStorage.getItem(key))||s}catch{saved=false}
 const price=()=>[20,16,22,19,14,18,23,20,15,12,17,24,18,21][s.day-1]
@@ -30,7 +30,7 @@ $('hud').innerHTML=`<div class="plate date">${icon(0)}<div><small>晴栗鎮 · $
 <button onclick="menu()" aria-label="選單">${icon(9)}</button>`
 $('spots').innerHTML=pins()
 camera()
-$('task').innerHTML='<small>◆ 今日任務　·　淨資產 '+total()+' 元</small>'+(s.phase==='school'?'點橡果學校上學・M 看全鎮':'點街道走路・M 地圖・回家日結')+(!saved?'（無法存檔）':'')
+$('task').innerHTML='<small>◆ 今日任務　·　淨資產 '+total()+' 元</small>'+(s.phase==='school'?'左上方學校上課・M 看全鎮':'點空地走路・M 地圖・回家日結')+(!saved?'（無法存檔）':'')
 $('tools').innerHTML=['地圖 M','背包 B','手帳 J'].map((t,i)=>`<button onclick="tool(${i})">${icon(i+6)}${t}</button>`).join('')
 }
 let locked=false
@@ -163,7 +163,7 @@ function restart(){
 show('確定重新開始？','本機這一輪的選擇和測驗紀錄會被清除。',[['保留進度',()=>s.phase==='end'?ending():box.close()],['清除紀錄並重玩',()=>{s=fresh();render();box.close()}]],true)
 }
 function menu(){
-show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點路面走路，點地名自動前往。方向鍵、WASD 沿街走動，路口轉彎，到門口按 F 進入。右側按鈕切換遠近。M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
+show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。右側按鈕切換遠近。M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
 }
 setupRoads()
 render()

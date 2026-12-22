@@ -36,23 +36,28 @@ a.run('s.cash=0;eventDay()');assert.ok(a.modal.buttons.some(b=>!b.disabled))
 }
 console.log('PASS reset, all 44 event choices, zero cash')
 a.run(`
-for(let start of [...gates,[769,520],[264,57],[1455,781],[1238,921]]){
+for(let start of [...gates,[745,483],[600,640],[1495,497],[1110,830]]){
+ assert.ok(openAt(start))
  for(let end of gates){
   let steps=route(start,end),from=start
   for(let to of steps){
-   assert.ok((from[0]===to[0]&&lanes.includes(from[0]))||(from[1]===to[1]&&rows.includes(from[1])))
+   assert.ok(openAt(to)&&clearLine(from,to))
    from=to
   }
   assert.equal(distance(from,end),0)
  }
 }
-assert.deepEqual(walkingStep([769,520],1,0,3),[772,520])
-assert.deepEqual(walkingStep([772,520],0,-1,3),[769,520])
-assert.deepEqual(walkingStep([769,520],0,-1,3),[769,517])
-assert.deepEqual(walkingStep([500,520],0,-1,3),[500,520])
-assert.deepEqual(walkingStep([769,517],0,1,3),[769,520])
-let oldCash=s.cash;delete s.streets;s.x=50;s.y=62;setupRoads()
-assert.equal(s.cash,oldCash);assert.equal(s.x,769)
+assert.equal(route([745,483],[630,630]).length,1)
+assert.deepEqual(walkingStep([745,483],1,0,3),[748,483])
+assert.deepEqual(walkingStep([748,483],0,-1,3),[748,480])
+let p=walkingStep([745,483],1,1,148)
+assert.ok(Math.abs(distance([745,483],p)-148)<1e-8)
+assert.equal(walkingStep([340,291],0,-1,50)[1],291)
+assert.ok(walkingStep([340,291],1,-1,50)[0]>370)
+assert.ok(walkingStep([1370,400],1,0,60)[0]<1380)
+assert.ok(walkingStep([1370,496],1,0,120)[0]>1470)
+let oldCash=s.cash;delete s.meadow;s.x=50;s.y=62;setupRoads()
+assert.equal(s.cash,oldCash);assert.equal(s.x,745)
 let clock=0
 globalThis.performance={now:()=>clock}
 globalThis.requestAnimationFrame=()=>1
@@ -61,7 +66,7 @@ globalThis.document.getElementById=()=>({classList:{toggle(){},remove(){}},style
 for(let fps of [30,60,120]){
  s.x=769;s.y=520;keys.add('d');startWalk()
  for(let j=0;j<fps;j++){clock+=1000/fps;tick(clock)}
- assert.ok(Math.abs(s.x-954)<.001)
+ assert.ok(Math.abs(s.x-917)<.001)
  stopWalk()
 }
 for(let i=0;i<gates.length;i++){
@@ -70,5 +75,5 @@ for(let i=0;i<gates.length;i++){
  assert.equal(frame,0);assert.equal(distance([s.x,s.y],gates[i]),0)
 }
 `)
-console.log('PASS 60 routes, turns, walls, migration, 30/60/120fps, arrival')
+console.log('PASS 60 routes, diagonal, sliding, bridge, walls, migration, 30/60/120fps, arrival')
 

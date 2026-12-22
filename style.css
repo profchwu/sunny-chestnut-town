@@ -45,13 +45,13 @@ header,footer{position:static;flex-wrap:wrap;justify-content:center;padding:0 1v
 @media(max-width:650px){:root{font-size:13px}.plate,nav button{padding:.45em}.stat svg{display:none}#spots button{padding:.25em .55em}nav button{min-width:4.4em}main{overflow:auto;min-height:100dvh;height:auto}}
 @media(max-height:520px) and (orientation:landscape){:root{font-size:11px}.plate,.stat,nav button{padding:.25em .5em}.stat svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#world,.atlas{background:url(streets.png) center/100% 100%}
+#world,.atlas{background:url(meadow.png) center/100% 100%}
 #world{width:1536px;height:1024px;transform-origin:0 0;position:absolute;will-change:transform}
 #kid{position:absolute;pointer-events:none;width:0;height:0}
 #kid img{position:absolute;bottom:-5px;left:-25px;width:50px;scale:var(--face,1) 1;filter:drop-shadow(0 1px 2px #74422466)}
 #kid.moving img{animation:stride .26s linear infinite;transform-origin:50% 95%}
 @keyframes stride{0%,100%{transform:rotate(-5deg)}25%,75%{transform:translateY(-4px)}50%{transform:rotate(5deg)}}
-#spots button{scale:var(--unit);translate:-50% -50%;margin-top:-66px}
+#spots button{scale:var(--unit);translate:-50% -50%;margin-top:-64px}
 #enter,#zoom{position:absolute;z-index:1}
 #enter{bottom:5%;left:50%;translate:-50%;background:#ffda63}
 #zoom{right:2%;top:45%;font-size:.85em}
@@ -61,3 +61,11 @@ dialog.wide{width:min(96vw,110vh);max-height:96dvh;padding:1rem}
 .atlas i{background:#ef4938;border:3px solid white;border-radius:50%;width:1.3rem;height:1.3rem;padding:0;translate:-50% -30%;box-shadow:0 1px 6px #472e26}
 .atlas button:last-child{translate:-88% -100%}
 @media(max-width:650px){#spots button{margin-top:-82px}#enter{bottom:3%}#zoom{top:3%}#kid img{width:64px;left:-32px}}
+#kid img{width:34px;left:-17px}
+#mini{position:absolute;right:2%;top:17%;width:clamp(100px,12vw,180px);aspect-ratio:1.5;background:url(meadow.png) center/cover;box-shadow:0 0 0 3px #fff5d2,0 3px 9px #432b26a0;border-radius:.6em}
+#locator,#target{position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none}
+#locator{background:#ed3221;border:2px solid white;width:11px;height:11px;box-shadow:0 0 3px black}
+#target{border:3px solid white;box-shadow:0 0 0 2px #216250;background:#24785888;width:20px;height:15px;animation:bob .5s alternate infinite}
+#spots button:focus-visible{z-index:1}
+@media(max-aspect-ratio:13/10){#mini{top:3%;left:3%;width:88px}#zoom{top:3%}#kid img{width:40px;left:-20px}}
+@media(max-height:500px){#mini{display:none}}
