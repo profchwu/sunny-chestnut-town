@@ -25,8 +25,13 @@ function jobStatus(i){
  return '薪水 '+salary(i)+' 元・體力 −'+m.cost
 }
 function wages(day){
- const rows=s.log.filter(a=>a.pay&&(!day||a.day===day))
- return rows.reduce((sum,a)=>sum+a.pay,0)
+ // Before shop jobs were added, completed deliveries had no pay field.
+ // Derive that amount for the report only. Cash already includes it.
+ return s.log.reduce((sum,a)=>{
+  if(day&&a.day!==day)return sum
+  const legacy=a.pay==null&&/^完成.+的委託$/.test(a.label)&&/^現金 \+4・/.test(a.detail)
+  return sum+(legacy?4:(a.pay??0))
+ },0)
 }
 function income(){
  return '<div class="note">工作與活動收入　今日 '+wages(s.day)+' 元・累計 '+wages()+' 元</div>'

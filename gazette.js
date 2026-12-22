@@ -29,7 +29,11 @@ function special(day=s.day){
 }
 function newsStrip(day=s.day){
  const row=edition(day)
- return '<div class="note"><small>晴栗日報・第 '+day+' 天</small><b>'+row[0]+'</b><p>'+row[1]+'</p><small>當日限定・'+special(day)+'<br>到店挑戰「'+flashEvents[day-1][0]+'」，答對再賺 5 元。</small></div>'
+ const title=flashEvents[day-1][0]
+ const claimed=s.flashDay===day||s.log.some(a=>a.day===day&&a.label===title+'・活動獎金')
+ const closed=day<s.day||['night','post','end'].includes(s.phase)
+ const status=claimed?'已領取 5 元獎金':closed?'活動已結束，未領取獎金':'放學後到店挑戰，答對可賺 5 元'
+ return '<div class="note"><small>晴栗日報・第 '+day+' 天</small><b>'+row[0]+'</b><p>'+row[1]+'</p><small>當日限定・'+special(day)+'<br>「'+title+'」・'+status+'。</small></div>'
 }
 function marketPanel(){
  return firms.map((name,i)=>{

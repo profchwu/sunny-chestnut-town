@@ -166,4 +166,29 @@ assert.ok(a.modal.buttons[0].disabled)
 a.run("assert.equal(total(),79+quote(1));let finalValue=total();settle();assert.equal(s.days.at(-1).value,finalValue);ending()")
 assert.match(a.modal.html,/晴風單車/)
 console.log('PASS equity trades, valuation, overnight news, overselling and final balance')
+a.run(`
+s=fresh()
+s.cash=237;s.day=4;s.stocks=[1,1]
+s.log=[
+ {day:1,label:'完成小葵的委託',detail:'現金 +4・心情 +2・知識 0・體力 0'},
+ {day:1,label:'銀行結息',detail:'現金 +4・心情 0・知識 0・體力 0'},
+ {day:1,label:'與小葵交談',detail:'現金 0・心情 0・知識 0・體力 0'},
+ {day:1,pay:32},{day:2,pay:21},{day:3,pay:26},{day:4,pay:18},
+ {day:4,pay:5,label:'雨天故事會・活動獎金'}]
+s.flashDay=4
+assert.equal(wages(1),36);assert.equal(wages(4),23);assert.equal(wages(),106)
+assert.equal(total(),282);assert.equal(s.cash,237)
+assert.match(newsStrip(),/已領取 5 元獎金/);assert.doesNotMatch(newsStrip(),/答對可賺/)
+save()
+`)
+a=boot()
+a.run(`
+assert.equal(wages(),106);assert.equal(total(),282)
+s.day=5;s.phase='school';assert.match(newsStrip(),/到店挑戰/)
+s.phase='night';assert.match(newsStrip(),/活動已結束/)
+s.flashDay=5;assert.match(newsStrip(4),/已領取 5 元獎金/)
+s.log.push({day:5,label:'完成小葵的委託',detail:'現金 +4・心情 +2',pay:4})
+assert.equal(wages(),110)
+`)
+console.log('PASS legacy delivery earnings, no duplicate cash, pending/claimed/expired news')
 
