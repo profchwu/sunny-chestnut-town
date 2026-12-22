@@ -122,7 +122,7 @@ function playthings(){
    if(s.played?.[k]===s.day)return
    s.played??={};s.played[k]=s.day
    change('玩'+name,0,mood,learn,0,why);feedback()
-  },used?'今天玩過了，明天可以再玩':'心情 +'+mood+(learn?'・知識 +'+learn:'')+'，玩具會保留',used]
+  },used?'今天玩過了，明天可以再玩':'心情 '+moodEffect(mood)+(learn?'・知識 +'+learn:'')+'，玩具會保留',used]
  })
 }
 function toyStore(){
@@ -134,6 +134,6 @@ function toyStore(){
  s.toys??=[];s.toys.push(k)
  change('買'+name,-cost,0,0,0,'玩具已放進背包。買玩具是消費，不計入淨資產。')
  show('帶回了'+name,'<p>花了 '+cost+' 元，現金剩 '+s.cash+' 元。</p>'+balance(),[['打開背包',()=>tool(1)],['繼續逛',toyStore],['離開',closeBox]])
- },owned?'已經擁有':s.cash<cost?'現金不足':'玩時心情 +'+mood+(learn?'・知識 +'+learn:'')+'，買後剩 '+(s.cash-cost)+' 元',owned||s.cash<cost]
+ },owned?'已經擁有':s.cash<cost?'現金不足':'玩時心情最多 +'+mood+(learn?'・知識 +'+learn:'')+'，買後剩 '+(s.cash-cost)+' 元',owned||s.cash<cost]
  }),['打開背包',()=>tool(1)]])
 }

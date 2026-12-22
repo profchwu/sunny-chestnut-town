@@ -64,7 +64,7 @@ globalThis.document.getElementById=()=>({classList:{toggle(){},remove(){}},style
 for(let fps of [5,10,30,60,120]){
  s.x=769;s.y=520;keys.add('d');startWalk()
  for(let j=0;j<fps;j++){clock+=1000/fps;tick(clock)}
- assert.ok(Math.abs(s.x-917)<.001)
+ assert.ok(Math.abs(s.x-1049)<.001)
  stopWalk()
 }
 for(let i=0;i<gates.length;i++){
@@ -84,7 +84,7 @@ for(let n=2;n<10;n++){
 }
 console.log('PASS 10 residents, overnight delivery, saved progress, no duplicate reward')
 for(const [i,j] of [[4,0],[0,1],[1,2],[2,3],[3,4]]){
- console.log(a.run('(()=>{let prev=gates['+i+'],sum=0;for(let point of route(prev,gates['+j+'])){sum+=distance(prev,point);prev=point}return places['+i+']+" → "+places['+j+']+" "+(sum/148).toFixed(1)+"s"})()'))
+ console.log(a.run('(()=>{let prev=gates['+i+'],sum=0;for(let point of route(prev,gates['+j+'])){sum+=distance(prev,point);prev=point}return places['+i+']+" → "+places['+j+']+" "+(sum/280).toFixed(1)+"s"})()'))
 }
 a.run(`
 s=fresh();s.phase='free'
@@ -113,7 +113,7 @@ for(let interval of [16,250,1000]){
  const start=clock
  while(frame&&clock-start<60000){clock+=interval;tick(clock);assert.ok(openAt([s.x,s.y]))}
  assert.equal(distance([s.x,s.y],gates[3]),0)
- assert.ok(Math.abs(clock-start-length/148*1000)<=interval+1)
+ assert.ok(Math.abs(clock-start-length/280*1000)<=interval+1)
 }
 `)
 console.log('PASS timed navigation across the river at 16, 250 and 1000 ms per frame')
@@ -199,4 +199,13 @@ a.run("s.cash=0;visit(9)");assert.ok(a.modal.buttons.slice(0,4).every(b=>b.disab
 a.run("s.cash=100;visit(1)");a.click(0);a.run('visit(1)');a.click(4);a.run('visit(8)');a.click(0)
 a.run("for(let label of ['存入 10 元','借 20 元','買入果園食品','買拼圖方塊'])assert.ok(report().includes(label))")
 console.log('PASS toy purchase, ownership, next-day reuse and activity feedback')
+a.run(`
+s=fresh();Object.assign(s,{day:14,cash:336,bank:50,units:1,stocks:[1,1],debt:22,mood:99,energy:4,learn:43})
+assert.equal(moodEffect(7),'+1');assert.equal(energyEffect(3),'+1')
+s.mood=100;assert.equal(moodEffect(4),'0')
+assert.equal(total(),438);settle();assert.equal(total(),440)
+assert.equal(s.cash,338);assert.equal(s.days[0].energy,4)
+`)
+assert.match(a.modal.html,/心情 100\/100・體力 4\/5/)
+console.log('PASS capped effects and final holdings with debt and interest')
 

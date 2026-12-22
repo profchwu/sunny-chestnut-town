@@ -61,19 +61,19 @@ dialog.wide{width:min(96vw,110vh);max-height:96dvh;padding:1rem}
 .atlas i{background:#ef4938;border:3px solid white;border-radius:50%;width:1.3rem;height:1.3rem;padding:0;translate:-50% -30%;box-shadow:0 1px 6px #472e26}
 
 @media(max-width:650px){#spots button{margin-top:-82px}#enter{bottom:3%}#zoom{top:3%}#kid img{width:64px;left:-32px}}
-#kid img{width:34px;left:-17px}
+#kid img{width:56px;left:-28px}
 #mini{position:absolute;right:2%;top:27%;width:clamp(100px,12vw,180px);aspect-ratio:1.5;background:var(--map) center/cover;box-shadow:0 0 0 3px #fff5d2,0 3px 9px #432b26a0;border-radius:.6em}
 #locator,#target{position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none}
 #locator{background:#ed3221;border:2px solid white;width:11px;height:11px;box-shadow:0 0 3px black}
 #target{border:3px solid white;box-shadow:0 0 0 2px #216250;background:#24785888;width:20px;height:15px;animation:bob .5s alternate infinite}
 #spots button:focus-visible{z-index:1}
-@media(max-aspect-ratio:13/10){#mini{top:3%;left:3%;width:88px}#zoom{top:3%}#kid img{width:40px;left:-20px}}
+@media(max-aspect-ratio:13/10){#mini{top:3%;left:3%;width:88px}#zoom{top:3%}#kid img{width:64px;left:-32px}}
 @media(max-height:500px){#mini{display:none}}
 #land,#locals,#spots{position:absolute;inset:0}
 #locals,#spots{pointer-events:none}
 #locals button,#spots button{pointer-events:auto}
-#locals .npc{position:absolute;background:none;border:none;box-shadow:none;translate:-50% -100%;padding:0;width:44px;height:52px;display:grid;justify-items:center}
-.npc svg{width:43px;height:53px}
+#locals .npc{position:absolute;background:none;border:none;box-shadow:none;translate:-50% -100%;padding:0;width:51px;height:62px;display:grid;justify-items:center}
+.npc svg{width:51px;height:62px}
 .npc span{position:absolute;bottom:103%;background:#fff9dc;border:2px solid #694532;padding:.18em .65em;border-radius:1em;white-space:nowrap;box-shadow:0 3px #684c36;font-size:14px}
 .npc:hover span{background:#ffcf45}
 #district,#guide{position:absolute;left:2%;font-size:.92rem}
@@ -107,4 +107,6 @@ dialog .order{background:#f5e5bc;border-radius:.7em;padding:.6em}
 }
 @media(max-height:520px) and (orientation:landscape){#paper{bottom:24%}#guide{top:30%}}
 @media(max-width:650px){#paper{font-size:.9em}.atlas button{font-size:10px;padding:.15em .3em}.atlas button:nth-of-type(9){translate:-16% -100%}}
+dialog .close{position:sticky;top:0;z-index:10;min-height:42px;font-size:16px;background:#fff3cb;color:#523118}
+#resume:not([hidden]){position:fixed;z-index:30;left:50%;top:50%;translate:-50% -50%;padding:1em 2em;background:#ffda71}
 

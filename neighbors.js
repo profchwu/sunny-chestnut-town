@@ -27,7 +27,7 @@ function meet(n){
  if(doneToday(n))return show(who,'今天謝謝你！明天再來聊聊。')
  if(typeof options==='number'){
   return show(who,'<p>'+ask+'</p><div class="note">'+answer+'。不限當天，走到目的地會自動交件。</div>',[
-   ['接下委託',()=>{s.jobs??=[];s.jobs.push(n);change(talking,0,0,0,0,'接下委託：'+answer);show('已接下委託',errands(),[['自己走走',closeBox]])},'免費，完成後現金 +4 元、心情 +2'],
+   ['接下委託',()=>{s.jobs??=[];s.jobs.push(n);change(talking,0,0,0,0,'接下委託：'+answer);show('已接下委託',errands(),[['自己走走',closeBox]])},'免費，完成後現金 +4 元、心情最多 +2'],
    ['下次再說',closeBox]])
  }
  show(who,'<p>'+ask+'</p><small>免費練習，答對知識 +1。每天一次，不計入前後測。</small>',options.map((o,i)=>[o,()=>{
@@ -39,7 +39,7 @@ function deliver(i){
  if(n===undefined)return false
  s.jobs=s.jobs.filter(k=>k!==n);recordVisit(n)
  change('完成'+residents[n][2]+'的委託',4,2,0,0,residents[n][7],4)
- show('委託完成',residents[n][7]+'<p>現金 +4 元，心情 +2</p>',[['繼續前往'+places[i],()=>{box.close();visit(i)}],['留在街上',closeBox]])
+ show('委託完成',residents[n][7]+'<p>'+s.log.at(-1).detail+'</p>',[['繼續前往'+places[i],()=>{box.close();visit(i)}],['留在街上',closeBox]])
  return true
 }
 function interact(i){if(i>=gates.length)meet(i-gates.length);else visit(i)}

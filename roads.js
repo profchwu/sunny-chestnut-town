@@ -102,7 +102,7 @@ function startWalk(){
  frame=requestAnimationFrame(tick)
 }
 function tick(time){
- let step=148*Math.min(path.length?Infinity:.2,Math.max(0,(time-then)/1000))
+ let step=280*Math.min(path.length?Infinity:.2,Math.max(0,(time-then)/1000))
  then=time; moved=true
  let x=s.x,y=s.y
  if(path.length){
@@ -140,7 +140,7 @@ function go(i){
  else walkTo(targets[i],i)
 }
 function mapView(){
- show('晴栗鎮・全鎮地圖','<small>紅點是你的位置。點地名或居民編號自動走過去，方向鍵可中斷。</small><div class="atlas"><i style="left:'+s.x/38.4+'%;top:'+s.y/25.6+'%"></i>'+pins()+residents.map(([x,y,name],n)=>'<button class="dot" title="'+name+'" aria-label="'+name+'" style="left:'+x/38.4+'%;top:'+y/25.6+'%" onclick="go('+(gates.length+n)+')">'+(n+1)+'</button>').join('')+'</div><div class="directory">'+residents.map(([x,y,name],n)=>'<button onclick="go('+(6+n)+')">'+(n+1)+' '+name+'<small>'+district(x,y)+'</small></button>').join('')+'</div>'+errands())
+ show('晴栗鎮・全鎮地圖','<small>紅點是你的位置。點地名或居民編號自動走過去，方向鍵可中斷。</small><div class="atlas"><i style="left:'+s.x/38.4+'%;top:'+s.y/25.6+'%"></i>'+pins()+residents.map(([x,y,name],n)=>'<button class="dot" title="'+name+'" aria-label="'+name+'" style="left:'+x/38.4+'%;top:'+y/25.6+'%" onclick="go('+(gates.length+n)+')">'+(n+1)+'</button>').join('')+'</div><div class="directory">'+residents.map(([x,y,name],n)=>'<button onclick="go('+(gates.length+n)+')">'+(n+1)+' '+name+'<small>'+district(x,y)+'</small></button>').join('')+'</div>'+errands())
  box.classList.add('wide')
 }
 function pins(){
@@ -175,6 +175,7 @@ function setupRoads(){
  }
  document.addEventListener('keydown',e=>{
   let k=e.key.toLowerCase()
+  if(!$('resume').hidden)return
   if(e.altKey||e.ctrlKey||e.metaKey)return
   if(box.open){if(k==='m'&&box.classList.contains('wide')&&!e.repeat)box.close();return}
   if(Object.hasOwn(directions,k)){
