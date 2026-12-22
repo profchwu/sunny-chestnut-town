@@ -246,4 +246,21 @@ assert.match(a.modal.buttons[1].html,/effect loss.*現金 −60/)
 a.click(1);assert.match(a.modal.html,/effect loss.*心情 -20/);assert.match(a.modal.html,/體力 -2/)
 a.run("visit(1)");a.click(0);assert.match(a.modal.html,/effect gain.*存款 \+10/)
 console.log('PASS large signed effects in previews and immediate results')
+a.run(`
+s=fresh();s.phase='free';box.close()
+const car=actors.find(a=>a.kind==='car'),bike=actors.find(a=>a.kind==='bike')
+car.dir=1;s.x=car.x+car.w+1;s.y=car.y
+advance(car,.04)
+assert.equal(s.energy,4);assert.equal(s.mood,65);assert.equal(s.cash,100)
+assert.match(s.log.at(-1).detail,/心情 -5.*體力 -1/)
+box.close();trafficHit(car);assert.equal(s.energy,4)
+s.x=bike.x-bike.w-3;s.y=bike.y
+const contact={};walkingStep([s.x,s.y],1,0,10,contact)
+assert.equal(contact.hit,bike);trafficHit(contact.hit)
+assert.equal(s.energy,3);assert.equal(s.mood,60)
+box.close();s.energy=0;s.mood=2;s.x=car.x;trafficHit(car)
+assert.equal(s.energy,0);assert.equal(s.mood,0)
+box.close();s.mood=70;trafficHit(actors.find(a=>a.kind==='pet'));assert.equal(s.mood,70)
+`)
+console.log('PASS car and bicycle impacts in both directions, contact guard, stat floors and harmless pets')
 

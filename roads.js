@@ -3,13 +3,16 @@ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 function openAt([x,y]){
  return x>=22&&x<=W-40&&y>=53&&y<=H-60&&!solids.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)
 }
-function walkingStep([x,y],dx,dy,step){
+function walkingStep([x,y],dx,dy,step,contact=null){
  const magnitude=Math.hypot(dx,dy)||1
  const count=Math.max(1,Math.ceil(step/3))
  dx*=step/magnitude/count;dy*=step/magnitude/count
  for(let i=0;i<count;i++){
   if(openAt([x+dx,y]))x+=dx
+  else if(contact&&dx)contact.hit??=vehicleAt(x+dx,y)
   if(openAt([x,y+dy]))y+=dy
+  else if(contact&&dy)contact.hit??=vehicleAt(x,y+dy)
+  if(contact?.hit)break
  }
  return [x,y]
 }
@@ -115,10 +118,13 @@ function tick(time){
   }
  }else{
   let pressed=k=>Number([...keys].some(t=>directions[t]===k))
-  ;[s.x,s.y]=walkingStep([x,y],pressed('r')-pressed('l'),pressed('d')-pressed('u'),step)
+  const contact={}
+  ;[s.x,s.y]=walkingStep([x,y],pressed('r')-pressed('l'),pressed('d')-pressed('u'),step,contact)
+  if(contact.hit){trafficHit(contact.hit);if(box.open)return}
  }
  $('kid').classList.toggle('moving',x!==s.x||y!==s.y)
  if(x!==s.x)$('kid').style.setProperty('--face',s.x<x?-1:1)
+ if(s.lastHit&&distance([s.x,s.y],s.lastHit.point)>=38)delete s.lastHit
  camera()
  if(keys.size||path.length){frame=requestAnimationFrame(tick);return}
  let i=destination

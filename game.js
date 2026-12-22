@@ -84,7 +84,7 @@ const energyEffect=n=>delta(Math.min(5,s.energy+n)-s.energy)
 const statusLine=()=> '心情 '+s.mood+'/100・體力 '+s.energy+'/5・知識 '+s.learn
 function change(label,cash=0,mood=0,learn=0,energy=0,why='',pay=0){
 let old=s.mood,e=s.energy
-s.cash+=cash;s.mood=Math.min(100,Math.max(0,old+mood));s.learn+=learn;s.energy=Math.min(5,e+energy)
+s.cash+=cash;s.mood=Math.min(100,Math.max(0,old+mood));s.learn+=learn;s.energy=clamp(e+energy,0,5)
 const additional=trackLedger()
 s.log.push({day:s.day,label,why,pay,detail:`現金 ${delta(cash)}・心情 ${delta(s.mood-old)}・知識 ${delta(learn)}・體力 ${delta(s.energy-e)}`+(additional.length?'・'+additional.join('・'):'')})
 pending=s.log.at(-1).detail
@@ -223,7 +223,7 @@ function restart(){
 show('確定重新開始？','本機這一輪的選擇和測驗紀錄會被清除。',[['保留進度',()=>s.phase==='end'?ending():box.close()],['清除紀錄並重玩',()=>{s=fresh();render();box.close()}]],true)
 }
 function menu(){
-show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。小熊玩具店在學校南邊，購買後按 B 玩玩具。地圖下方可找住宅和垃圾桶。紫色骰子屋和香腸攤提供虛擬風險體驗。H 自動回家睡覺、K 接任務、N 看新聞、M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
+show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。小熊玩具店在學校南邊，購買後按 B 玩玩具。地圖下方可找住宅和垃圾桶。紫色骰子屋和香腸攤提供虛擬風險體驗。被汽車或腳踏車撞到會扣體力 1、心情 5。H 自動回家睡覺、K 接任務、N 看新聞、M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
 }
 setupRoads()
 render()

@@ -79,6 +79,18 @@ function bounds(a,x,y){return [x-a.w,y-a.h-8,x+a.w,y+a.h]}
 actors.forEach((a,i)=>{
  a.dir=i%2?1:-1;a.rect=bounds(a,a.x,a.y);solids.push(a.rect)
 })
+function trafficHit(a){
+ if(!a||!['car','bike'].includes(a.kind)||!['school','free'].includes(s.phase)||box.open)return
+ // The same contact cannot drain stats each frame or on a save reload.
+ if(s.lastHit?.day===s.day&&distance([s.x,s.y],s.lastHit.point)<38)return
+ s.lastHit={day:s.day,point:[s.x,s.y]}
+ stopWalk()
+ change('被'+(a.kind==='car'?'汽車':'腳踏車')+'撞到',0,-5,0,-1,'先停下來，確認自己是否受傷，再找大人幫忙。過馬路前先停、看、聽。')
+ feedback()
+}
+function vehicleAt(x,y){
+ return actors.find(({kind,rect:[l,t,r,b]})=>(kind==='car'||kind==='bike')&&x>=l&&x<=r&&y>=t&&y<=b)
+}
 function advance(a,dt){
  const npc=a.kind==='npc',id=gates.length+a.n
  if(npc&&(destination===id||distance([s.x,s.y],targets[id])<68))return false
@@ -86,7 +98,12 @@ function advance(a,dt){
  if(v<a.min||v>a.max){a.dir*=-1;return false}
  const x=npc?a.x:v,y=npc?v:a.y,r=bounds(a,x,y)
  const inside=([u,w])=>u>=r[0]&&u<=r[2]&&w>=r[1]&&w<=r[3]
- if(inside([s.x,s.y])||targets.some((p,i)=>(!npc||i!==id)&&inside(p))||actors.some(b=>b!==a&&Math.abs(b.x-x)<a.w+b.w-22&&Math.abs(b.y-y)<a.h+b.h-11)||
+ if(inside([s.x,s.y])){
+  a.dir*=-1
+  if(!path.length)trafficHit(a)
+  return false
+ }
+ if(targets.some((p,i)=>(!npc||i!==id)&&inside(p))||actors.some(b=>b!==a&&Math.abs(b.x-x)<a.w+b.w-22&&Math.abs(b.y-y)<a.h+b.h-11)||
  path.some((p,i)=>!clearLine(i?path[i-1]:[s.x,s.y],p,[r]))){
   a.dir*=-1;return false
  }
@@ -115,6 +132,7 @@ function startTraffic(){
   last=now
   if(document.hidden||box.open||!$('resume').hidden)return
   for(const a of actors){
+   if(box.open)break
    const npc=a.kind==='npc',el=$((npc?'walker':'ride')+a.n)
    const moved=advance(a,dt)
    el.classList.toggle(npc?'walking':'roaming',moved)
