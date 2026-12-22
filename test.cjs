@@ -4,7 +4,7 @@ function boot(){
 function element(){return {style:{},set innerHTML(v){this.html=v;this.buttons=[]},append(b){this.buttons.push(b)},showModal(){this.open=true},close(){this.open=false},querySelector(){}}}
 const modal=element(),ctx=vm.createContext({document:{getElementById:element,querySelector:()=>modal,createElement:element,addEventListener(){}},localStorage:{setItem:(k,v)=>memory[k]=v,getItem:k=>memory[k]},assert})
 const run=code=>vm.runInContext(code,ctx)
-run(['data.js','town.js','neighbors.js','roads.js','shops.js','gazette.js','game.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n'))
+run(['data.js','town.js','neighbors.js','street.js','roads.js','shops.js','gazette.js','game.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n'))
 return {run,click(i){let b=modal.buttons[i];assert.ok(b&&!b.disabled,modal.html);b.onclick()},modal}
 }
 let a=boot()
@@ -48,8 +48,8 @@ for(let start of [...targets,spawn]){
  }
 }
 assert.equal(route([710,2050],[920,2150]).length,1)
-let p=walkingStep(spawn,1,1,148)
-assert.ok(Math.abs(distance(spawn,p)-148)<1e-8)
+let p=walkingStep([890,900],1,1,148)
+assert.ok(Math.abs(distance([890,900],p)-148)<1e-8)
 assert.equal(walkingStep([660,462],0,-1,50)[1],462)
 assert.ok(walkingStep([660,462],1,-1,50)[0]>690)
 assert.ok(walkingStep([2610,400],1,0,60)[0]<2620)
@@ -62,7 +62,7 @@ globalThis.requestAnimationFrame=()=>1
 globalThis.cancelAnimationFrame=()=>{}
 globalThis.document.getElementById=()=>({classList:{toggle(){},remove(){}},style:{setProperty(){}}})
 for(let fps of [5,10,30,60,120]){
- s.x=769;s.y=520;keys.add('d');startWalk()
+ s.x=769;s.y=900;keys.add('d');startWalk()
  for(let j=0;j<fps;j++){clock+=1000/fps;tick(clock)}
  assert.ok(Math.abs(s.x-1049)<.001)
  stopWalk()
@@ -73,7 +73,7 @@ for(let i=0;i<gates.length;i++){
  assert.equal(frame,0);assert.equal(distance([s.x,s.y],gates[i]),0)
 }
 `)
-console.log('PASS 420 routes, diagonal, sliding, bridge, walls, migration, 5/10/30/60/120fps, arrival')
+console.log('PASS all pairs of routes, diagonal, sliding, bridge, walls, migration, 5/10/30/60/120fps, arrival')
 a.run("s=fresh();meet(0)");a.click(0);a=boot()
 a.run("assert.ok(s.jobs.includes(0));s.day++;visit(0);assert.equal(s.cash,104);assert.equal(s.jobs.length,0);assert.equal(deliver(0),false);meet(0)")
 assert.equal(a.modal.buttons.length,0)
@@ -94,7 +94,7 @@ globalThis.requestAnimationFrame=()=>1
 globalThis.cancelAnimationFrame=()=>{}
 globalThis.document.getElementById=()=>({classList:{toggle(){},remove(){}},style:{setProperty(){}}})
 
-for(let i of [10,0,1,2,3,4,6,7,8,9]){
+for(let i of [gates.length,0,1,2,3,4,6,7,8,9]){
  const begin=clock
  go(i)
  for(let j=0;j<3000&&frame;j++){clock+=1000/60;tick(clock)}
@@ -208,4 +208,42 @@ assert.equal(s.cash,338);assert.equal(s.days[0].energy,4)
 `)
 assert.match(a.modal.html,/心情 100\/100・體力 4\/5/)
 console.log('PASS capped effects and final holdings with debt and interest')
+a.run(`
+s=fresh();s.phase='free';visit(12)
+`)
+a.click(0);a=boot()
+a.run("assert.equal(s.cash,10);assert.equal(propertyValue(),90);assert.equal(total(),100);visit(12)")
+a.click(0);a.run("assert.equal(s.mood,76);visit(firstBin)")
+a.click(0);a=boot();a.run("assert.equal(s.scraps.length,1);visit(firstBin)")
+assert.ok(a.modal.buttons[0].disabled)
+a.run("tool(1)");a.click(0);a.run("assert.ok(s.cash>10&&s.cash<=13);assert.equal(s.scraps.length,0)")
+for(const win of [0,1]){
+ a.run("s=fresh();s.phase='free';Math.random=()=>"+win+"*.99;visit(10)")
+ a.click(1);a.run("assert.equal(s.cash,"+(win?105:95)+");visit(10)")
+ assert.ok(a.modal.buttons[1].disabled)
+ a.run('visit(11)');a.click(0);a.run('visit(11)');a.click(2)
+ a.run("assert.equal(s.links,"+(win?2:0)+");visit(11)")
+ assert.ok(a.modal.buttons[2].disabled)
+}
+a.run("s=fresh();s.phase='free';meet(10)");a.click(1);a=boot()
+a.run("assert.equal(s.cash,40);assert.equal(s.energy,3);assert.equal(s.mood,50);meet(11)")
+assert.ok(a.modal.buttons[1].disabled);a.click(0)
+a.run("assert.equal(s.cash,40);assert.equal(s.learn,1);assert.match(report(),/受騙/);s.day++;s.cash=100;meet(11)")
+a.click(1);a.run("assert.equal(s.cash,10);assert.equal(s.mood,20);assert.equal(s.energy,0);assert.match(bedtime(),/躺進被窩/)")
+a.run(`
+assert.ok(blocks.every(([x,y])=>gates.some(g=>g[0]===x&&g[1]===y)))
+for(const a of actors)assert.ok(!openAt([a.x,a.y]))
+for(const [x,y] of bins)assert.ok(!openAt([x,y]))
+s.x=120;s.y=1900
+const begin=actors.map(a=>[a.x,a.y])
+for(let f=0;f<50;f++)for(const a of actors)advance(a,.035)
+actors.forEach((a,i)=>assert.ok(distance([a.x,a.y],begin[i])>0,String(i)))
+for(const point of targets)assert.ok(openAt(point),String(point))
+`)
+console.log('PASS home equity, recycling, dice outcomes, scams, moving traffic, collisions and bed scene')
+a.run("s=fresh();s.phase='free';render();meet(10)")
+assert.match(a.modal.buttons[1].html,/effect loss.*現金 −60/)
+a.click(1);assert.match(a.modal.html,/effect loss.*心情 -20/);assert.match(a.modal.html,/體力 -2/)
+a.run("visit(1)");a.click(0);assert.match(a.modal.html,/effect gain.*存款 \+10/)
+console.log('PASS large signed effects in previews and immediate results')
 

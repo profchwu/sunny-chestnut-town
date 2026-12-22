@@ -5,14 +5,17 @@ const blocks=[
  [660,480,412,248,'school'],[2060,480,364,235,'bank'],[1770,1320,282,168,'fruit'],
  [3340,2030,280,162,'flower'],[530,1970,226,182,'home'],
  [250,490,172,150,'blue'],[1170,510,218,182,'books'],[1590,440,198,165,'home'],[2420,490,170,148,'ticker'],
- [310,1170,208,182,'rose'],[1180,1110,224,166,'toys'],[2220,1220,244,171,'flower'],
+ [310,1170,208,182,'rose'],[1180,1110,224,166,'toys'],[2220,1220,244,171,'grill'],
  [1030,1940,194,153,'diner'],[236,2220,162,142,'rose'],[1290,2370,224,186,'home'],
- [1820,2020,206,166,'blue'],[2290,2240,245,208,'rose'],[3330,520,238,190,'home'],
+ [1820,2020,206,166,'blue'],[2290,2240,245,208,'casino'],[3330,520,238,190,'home'],
  [3600,1170,172,142,'blue'],[3080,2360,206,184,'rose']]
 const bridges=[600,1320,2180]
 const lawns=[[75,760,500,900],[965,1400,1250,1580],[1440,800,1760,930],[1980,1570,2310,1700],
  [200,1540,443,1650],[820,2240,1030,2400],[3010,765,3490,902],[2950,1520,3240,1660],[3560,1860,3790,2060]]
+const lamps=[[670,1870],[365,1880],[820,1830],[945,2170],[1160,2000],[780,1460],[360,660],[1600,1440],[2020,1440],[2400,670],[2970,664],[3500,2120]]
 const solids=[
+ ...lamps.map(([x,y])=>[x-21,y-24,x+92,y+13]),
+ ...[2860,3370,3550].flatMap(x=>[170,1720,2350].filter(y=>x!==2860||y!==2350).map(y=>[x-14,y-14,x+167,y+98])),
  ...blocks.map(([x,y,w,h])=>[x-w/2-5,y-h+24,x+w/2+5,y-19]),
  ...lawns,
  [2620,0,2840,539],[2620,661,2840,1259],[2620,1381,2840,2119],[2620,2241,2840,H],
@@ -58,8 +61,8 @@ function paintTown(){
  }
  function house([x,y,w,h,type]){
   const left=x-w/2,top=y-h,bottom=y-22,eave=top+h*.49
-  const roof=({toys:'#a663ad',diner:'#bd492c',books:'#2b8270',ticker:'#665692',bank:'#487ea3',blue:'#458798',rose:'#ba5267',flower:'#42885c',school:'#c34837'})[type]||'#d86033'
-  const stall=['flower','fruit'].includes(type)
+  const roof=({casino:'#5f4991',grill:'#bc4333',toys:'#a663ad',diner:'#bd492c',books:'#2b8270',ticker:'#665692',bank:'#487ea3',blue:'#458798',rose:'#ba5267',flower:'#42885c',school:'#c34837'})[type]||'#d86033'
+  const stall=['flower','fruit','grill'].includes(type)
   rect(left+6,top+36,w+12,h-45,'#49341e36',14)
   rect(left+10,top+30,w-20,h-52,stall?'#9d6237':cream,5,ink)
   rect(left+10,bottom-15,w-20,15,'#bc8a62',2,ink)
@@ -88,7 +91,14 @@ function paintTown(){
     oval(X+(w+12)/24,eave+5,(w+12)/24,8,i%2?'#edd49e':roof)
    }
    rect(left+12,bottom-26,w-24,29,'#c47b40',4,ink)
-   for(let i=0;i<25;i++){
+   if(type==='grill'){
+    rect(x-86,bottom-51,172,25,'#43302c',5,ink)
+    for(let j=-72;j<=72;j+=24){
+     rect(x+j-3,bottom-50,5,39,cream,2)
+     rect(x+j-8,bottom-54,16,30,'#da5930',8,ink)
+     line(x+j-4,bottom-42,x+j+4,bottom-47,cream,2)
+    }
+   }else for(let i=0;i<25;i++){
     let X=left+20+i*(w-40)/24,Y=bottom-30-rand(9)
     if(type==='flower')flower(X,Y,choose(['#ff8a9b','#fff8b0','#ffb34a']))
     else oval(X,Y,7,7,['#ed5743','#ffb938','#99c348'][Math.floor(i/9)],ink)
@@ -156,8 +166,8 @@ function paintTown(){
   oval(x,y,74,61,'#9a805d',ink);oval(x,y-5,71,56,'#ffecbe',ink);oval(x,y-6,62,47,'#57bcc3')
   oval(x,y-6,37,19,'#b3f8e9');rect(x-10,y-64,20,60,cream,4,ink);oval(x,y-63,33,13,cream,ink);oval(x,y-68,24,8,'#5dbac9')
  }
- for(let x of [2980,3370,3550])for(let y of [170,1720,2350]){
-  if(x===2980&&y===2350)continue
+ for(let x of [2860,3370,3550])for(let y of [170,1720,2350]){
+  if(x===2860&&y===2350)continue
   for(let j=0;j<5;j++){
    rect(x,y+j*18,154,14,'#c99057',5)
    for(let k=0;k<10;k++)flower(x+k*15+5,y+j*18+3,['#ff7262','#fff8ca','#ffc144'][j%3])
@@ -166,6 +176,10 @@ function paintTown(){
  for(let h of blocks){
   house(h)
   const [x,y,w,hgt,type]=h,Y=y-hgt+18
+  if(type==='casino'){
+   rect(x-26,Y-16,52,52,cream,9,ink)
+   for(let [u,v] of [[0,0],[-14,-14],[14,14],[14,-14],[-14,14]])oval(x+u,Y+10+v,5,5,'#bc383f')
+  }
   if(type==='toys'){
    for(let k=0;k<10;k++)rect(x-w/2+k*w/10,Y+44,w/10,18,k%2?'#ffd249':'#fff1ce',6,ink)
    for(let X of [x-23,x+23])oval(X,Y-15,12,12,'#d68844',ink)
@@ -187,7 +201,7 @@ function paintTown(){
    for(let j=0;j<6;j++){let high=[8,18,12,23,14,28][j];rect(x-34+j*12,Y+22-high,8,high,j%2?'#ffd55e':'#9ddfb8')}
   }
  }
- for(let [x,y] of [[670,1870],[365,1880],[820,1830],[945,2170],[1160,2000],[780,1460],[360,660],[1600,1440],[2020,1440],[2400,670],[2970,664],[3500,2120]]){
+ for(let [x,y] of lamps){
   rect(x-3,y-63,6,65,ink);rect(x-10,y-72,20,24,'#ffdf77',4,ink);rect(x-14,y-76,28,6,jade,2,ink)
   bed(x+18,y-14,58)
  }

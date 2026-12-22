@@ -14,8 +14,8 @@ function walkingStep([x,y],dx,dy,step){
  return [x,y]
 }
 // Segment vs rectangle, including tangencies. Mouse paths never cross a wall.
-function clearLine([x,y],[u,v]){
- return !solids.some(([l,t,r,b])=>{
+function clearLine([x,y],[u,v],obstacles=solids){
+ return !obstacles.some(([l,t,r,b])=>{
   if((x<l&&u<l)||(x>r&&u>r)||(y<t&&v<t)||(y>b&&v>b))return false
   let lo=0,hi=1
   for(const [p,d,min,max] of [[x,u-x,l,r],[y,v-y,t,b]]){
@@ -26,7 +26,8 @@ function clearLine([x,y],[u,v]){
   return lo<=hi
  })
 }
-const corners=solids.flatMap(([l,t,r,b])=>[[l-2,t-2],[r+2,t-2],[l-2,b+2],[r+2,b+2]]).filter(openAt)
+const getCorners=()=>solids.flatMap(([l,t,r,b])=>[[l-2,t-2],[r+2,t-2],[l-2,b+2],[r+2,b+2]]).filter(openAt)
+let corners=getCorners()
 function accessible([x,y]){
  const p=[clamp(x,22,W-40),clamp(y,53,H-60)]
  if(openAt(p))return p
@@ -34,7 +35,7 @@ function accessible([x,y]){
  return [...corners,...candidates.filter(openAt)].sort((a,b)=>distance(p,a)-distance(p,b))[0]
 }
 // Fixed geometry is shared by all trips. Only the two endpoints change.
-const visibility=corners.map(()=>[])
+let visibility=corners.map(()=>[])
 function visible(nodes,i,j){
  if(i<2||j<2)return clearLine(nodes[i],nodes[j])
  const a=i-2,b=j-2
@@ -80,7 +81,7 @@ function camera(){
  const zone=district(s.x,s.y)
  if($('district').textContent!==zone)$('district').textContent=zone
  const remaining=path.reduce((d,p,i)=>d+distance(i?path[i-1]:[s.x,s.y],p),0)
- const tip=destination>=0?'停止帶路 · '+names[destination]+' 約 '+Math.ceil(remaining/148)+' 秒':arrow+' 帶我去'+(aim?'家裡':'學校')
+ const tip=destination>=0?'停止帶路 · '+names[destination]+' 約 '+Math.ceil(remaining/280)+' 秒':arrow+(aim?' 回家睡覺':' 帶我去學校')
  if($('guide').textContent!==tip)$('guide').textContent=tip
  let i=targets.findIndex(g=>distance(g,[s.x,s.y])<53)
  if(near!==i){
@@ -126,6 +127,9 @@ function tick(time){
 }
 function walkTo(point,i=-1){
  stopWalk()
+ if(streetsMoved){
+  corners=getCorners();visibility=corners.map(()=>[]);streetsMoved=false
+ }
  const target=accessible(point)
  path=route([s.x,s.y],target)
  if(!path.length)return
@@ -140,16 +144,18 @@ function go(i){
  else walkTo(targets[i],i)
 }
 function mapView(){
- show('晴栗鎮・全鎮地圖','<small>紅點是你的位置。點地名或居民編號自動走過去，方向鍵可中斷。</small><div class="atlas"><i style="left:'+s.x/38.4+'%;top:'+s.y/25.6+'%"></i>'+pins()+residents.map(([x,y,name],n)=>'<button class="dot" title="'+name+'" aria-label="'+name+'" style="left:'+x/38.4+'%;top:'+y/25.6+'%" onclick="go('+(gates.length+n)+')">'+(n+1)+'</button>').join('')+'</div><div class="directory">'+residents.map(([x,y,name],n)=>'<button onclick="go('+(gates.length+n)+')">'+(n+1)+' '+name+'<small>'+district(x,y)+'</small></button>').join('')+'</div>'+errands())
+ show('晴栗鎮・全鎮地圖','<small>紅點是你的位置。點地名或居民編號自動走過去，方向鍵可中斷。</small><div class="atlas"><i style="left:'+s.x/38.4+'%;top:'+s.y/25.6+'%"></i>'+pins(true)+residents.map(([x,y,name],n)=>'<button class="dot" title="'+name+'" aria-label="'+name+'" style="left:'+x/38.4+'%;top:'+y/25.6+'%" onclick="go('+(gates.length+n)+')">'+(n+1)+'</button>').join('')+'</div><div class="directory">'+residents.map(([x,y,name],n)=>'<button onclick="go('+(gates.length+n)+')">'+(n+1)+' '+name+'<small>'+district(x,y)+'</small></button>').join('')+'</div>'+streetDirectory()+errands())
  box.classList.add('wide')
 }
-function pins(){
- return places.map((p,i)=>'<button class="'+(i===(s.phase==='school'?0:4)?'go':'')+'" style="left:'+gates[i][0]/38.4+'%;top:'+gates[i][1]/25.6+'%" onclick="go('+i+')">'+p+'</button>').join('')
+function pins(atlas=false){
+ return places.map((p,i)=>i>=firstHome&&atlas?'':i>=firstBin?binPin(i):'<button class="'+(i===(s.phase==='school'?0:4)?'go':'')+'" style="left:'+gates[i][0]/38.4+'%;top:'+gates[i][1]/25.6+'%" onclick="go('+i+')" >'+p+(i>=firstHome?(s.houses?.includes(i)?'・自有':'・售 '+homes[i-firstHome][2]):'')+'</button>').join('')
 }
 function setupRoads(){
+ if(s.city&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&!openAt([s.x,s.y]))[s.x,s.y]=accessible([s.x,s.y])
  if(!s.city||!openAt([s.x,s.y])){s.city=true;[s.x,s.y]=spawn}
  if(typeof window==='undefined')return
  paintTown()
+ startTraffic()
  window.addEventListener('resize',camera)
  window.addEventListener('blur',stopWalk)
  window.addEventListener('pagehide',stopWalk)
@@ -184,6 +190,7 @@ function setupRoads(){
    $('target').hidden=true;path=[];destination=-1;keys.add(k);startWalk();return
   }
   if(e.repeat)return
+  if(k==='h'&&s.phase==='free')return go(4)
   if(k==='k')return board()
   if(k==='n')return newspaper()
   if(k==='f')return near>=0?interact(near):mapView()

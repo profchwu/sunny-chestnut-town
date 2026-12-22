@@ -104,7 +104,7 @@ const flashEvents=[
 function flash(i){
  if(s.phase!=='free'||i!==(edition()[4]||6)||!atShop(i)||s.flashDay===s.day)return
  const [title,q,a,b,why]=flashEvents[s.day-1]
- show(title,merchant(i)+'<p>'+q+'</p><small>只限今天，答對領 5 元，答錯不扣錢。可以重試。</small>',[a,b,'不知道'].map((label,j)=>[label,()=>{
+ show(title,merchant(i)+'<p>'+q+'</p><small>只限今天，答對現金 +5 元・心情 '+moodEffect(1)+'，答錯不扣錢。可以重試。</small>',[a,b,'不知道'].map((label,j)=>[label,()=>{
   if(s.flashDay===s.day)return
   if(j!==(s.day-1)%2)return show('一起想想',why,[['再試一次',()=>flash(i)]])
   s.flashDay=s.day;change(title+'・活動獎金',5,1,0,0,why,5);feedback()

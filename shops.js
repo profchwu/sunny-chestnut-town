@@ -22,7 +22,7 @@ function jobStatus(i){
  const m=stores[i]
  if(jobDone(i))return '今天已領薪'
  if(s.shift?.shop===i)return '工作中・繼續任務'
- return '薪水 '+salary(i)+' 元・體力 −'+m.cost
+ return '薪水 +'+salary(i)+' 元・體力 −'+m.cost
 }
 function wages(day){
  // Before shop jobs were added, completed deliveries had no pay field.
@@ -105,7 +105,7 @@ function work(hint=''){
   s.shifts??={};s.shifts[i]=s.day;delete s.shift
   change(m.job+'領薪',salary(i),0,1,-m.cost,m.who+'說：「核對完成，謝謝你！」今天在這家店的工作完成了。',salary(i))
   feedback()
- },tired?'體力不足，先補充體力再回店裡':'完成後體力 −'+m.cost+'，知識 +1',tired,true],
+ },tired?'體力不足，先補充體力再回店裡':'完成後現金 +'+salary(i)+' 元・體力 −'+m.cost+'，知識 +1',tired,true],
  ['暫停，回店裡',()=>activity(i),'保留進度，隨時可回來'],['取消工作',()=>cancelShift(i)]])
 }
 const toys=[
@@ -134,6 +134,6 @@ function toyStore(){
  s.toys??=[];s.toys.push(k)
  change('買'+name,-cost,0,0,0,'玩具已放進背包。買玩具是消費，不計入淨資產。')
  show('帶回了'+name,'<p>花了 '+cost+' 元，現金剩 '+s.cash+' 元。</p>'+balance(),[['打開背包',()=>tool(1)],['繼續逛',toyStore],['離開',closeBox]])
- },owned?'已經擁有':s.cash<cost?'現金不足':'玩時心情最多 +'+mood+(learn?'・知識 +'+learn:'')+'，買後剩 '+(s.cash-cost)+' 元',owned||s.cash<cost]
+ },owned?'已經擁有':s.cash<cost?'現金不足':'現金 −'+cost+' 元・玩時心情最多 +'+mood+(learn?'・知識 +'+learn:'')+'，買後剩 '+(s.cash-cost)+' 元',owned||s.cash<cost]
  }),['打開背包',()=>tool(1)]])
 }
