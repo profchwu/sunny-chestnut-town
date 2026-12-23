@@ -11,6 +11,30 @@ let a=boot()
 a.run('visit(0)');for(let n=0;n<10;n++){a=boot();a.click(3)}
 a=boot();a.click(0);a.run('visit(1)');a.click(0);a.run('assert.equal(total(),110);visit(2)');a.click(0);a.run('assert.equal(total(),105);visit(4)');a.click(0);a=boot();a.click(0);a.run("assert.equal(s.day,2);assert.equal(s.energy,5)")
 console.log('PASS day 1')
+{
+ const saved={...memory}
+ let first=boot()
+ first.run('s=fresh();visit(0)')
+ for(let n=0;n<10;n++){
+  assert.match(first.modal.html,/<details>.*未經驗證.*10497315251378023.*<\/details>/)
+  first.click(3)
+ }
+ first.click(0)
+ first.run('visit(1)');first.click(0)
+ first.run('assert.equal(s.bank,10);assert.equal(total(),110);academy()')
+ for(const answer of [0,0,1,1])first.click(answer)
+ first.run('visit(1);jobIntro(1)')
+ for(const i of [0,0,1,2,2,2,2,4])first.click(i)
+ first.run('assert.ok(s.cash>100);assert.ok(jobDone(1))')
+
+ const check='[s.day,s.cash,s.bank,total(),s.energy,s.learn,schoolPoints(),rank(),s.pre.length,jobDone(1)].join(",")'
+ const before=first.run(check)
+ first=boot()
+ assert.equal(first.run(check),before)
+ first.run('assert.equal(rank(),2);assert.equal(s.day,1)')
+ console.log('PASS day 1 deposit, job, exam and reload',before)
+ Object.assign(memory,saved)
+}
 a.run('visit(0)');a.click(0);a.run('s.level=4;visit(1)');a.click(4);a.run('assert.equal(s.debt,22);assert.equal(total(),123);visit(1)');a.click(4)
 a.run('assert.equal(total(),123);assert.equal(s.debt,0);visit(1)');a.click(1);a.run('assert.equal(s.bank,0);assert.equal(s.cash,123);visit(1)');a.click(2)
 a.run('tool(1)');a.click(0);a.run('assert.equal(s.bag.length,0)');a.run('visit(3)');a.click(0);a.run('assert.equal(total(),123);visit(3)');assert.ok(a.modal.buttons[0].disabled)

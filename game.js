@@ -77,7 +77,27 @@ actions.forEach(([label,fn,hint='',disabled=false,go=false])=>{
 let b=document.createElement('button');b.innerHTML=effects(label+(hint?'<small>'+hint+'</small>':''));b.disabled=disabled;b.onclick=fn;if(go)b.className='go';box.append(b)
 })
 if(!box.open)box.showModal()
-box.querySelector('button:not(.close):enabled, summary')?.focus();box.scrollTop=0
+box.querySelector('button:not(.close):enabled')?.focus();box.scrollTop=0
+if(box.querySelectorAll){
+ const links=title===places[1]?['存入','辦理定存','查看定存','零錢清點員','借 20','還清']:title===places[0]?['查看等級','圖書室閱讀']:[]
+ const jump=document.createElement('div');jump.className='jump'
+ const buttons=[...box.querySelectorAll('button')]
+ for(const key of links){
+  const target=buttons.find(b=>b.textContent.trim().startsWith(key))
+  if(!target)continue
+  const b=document.createElement('button');b.textContent='↓ '+(key==='存入'?'活存':key==='借 20'?'借款':key)
+  b.onclick=()=>{target.focus({preventScroll:true});target.scrollIntoView({block:'center'})}
+  jump.append(b)
+ }
+ if(jump.childElementCount)box.querySelector('h2').after(jump)
+ const more=document.createElement('button');more.className='more';more.textContent='↓ 往下看更多'
+ more.onclick=()=>box.scrollBy(0,box.clientHeight*.65)
+ box.append(more)
+ const update=()=>{more.hidden=box.scrollHeight-box.scrollTop-box.clientHeight<3}
+ box.onscroll=window.onresize=update
+ box.querySelectorAll('details').forEach(el=>el.ontoggle=update)
+ requestAnimationFrame(update)
+}
 }
 const closeBox=()=>box.close()
 const moodEffect=n=>delta(clamp(s.mood+n,0,100)-s.mood)
@@ -197,7 +217,7 @@ const disclaimer='<small>自編示範題，未經驗證，非正式量表。第 
 function test(){
 const stage=s.phase,answers=s[stage],n=answers.length
 let [d,q,options,right]=quiz[n]
-show((stage==='pre'?'出發前測':'旅程後測')+'・'+(n+1)+' / '+quiz.length,'<p>'+q+'</p>'+disclaimer,[...options,'不知道'].map((o,j)=>[o,()=>{
+show((stage==='pre'?'出發前測':'旅程後測')+'・'+(n+1)+' / '+quiz.length,'<p>'+q+'</p><details><summary>自編示範題・未經驗證｜查看來源</summary>'+disclaimer+'</details>',[...options,'不知道'].map((o,j)=>[o,()=>{
 answers.push(j)
 if(answers.length===quiz.length){
 s.phase=stage==='pre'?'school':'end';render()
@@ -235,7 +255,7 @@ function restart(){
 show('確定重新開始？','本機這一輪的選擇和測驗紀錄會被清除。',[['保留進度',()=>s.phase==='end'?ending():box.close()],['清除紀錄並重玩',()=>{s=fresh();render();box.close()}]],true)
 }
 function menu(){
-show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。學校南邊有彩筆文具店和小熊玩具店，住宅區有毛球寵物店。按 B 使用物品，P 餵食或換裝。地圖下方可找住宅和垃圾桶。紫色骰子屋和香腸攤提供虛擬風險體驗。被汽車或腳踏車撞到會扣體力 1、心情 5。按 L 查看等級與升級考，K 任務板每天都有可能賺錢或賠錢的理財任務。H 自動回家睡覺、K 接任務、N 看新聞、M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識值記錄學習活動。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
+show('晴栗鎮・小小理財家','<p>帶小栗度過 14 天。每天上學做決定，放學自由活動，回家看日結。第一次上學先做十題前測。</p><p>點空地走路，點地名自動前往。方向鍵或 WASD 自由移動，同時按兩個方向可斜走，到門口按 F 進入。沿途點居民或靠近按 F 對話，委託保存在手帳。右側按鈕切換遠近。學校南邊有彩筆文具店和小熊玩具店，住宅區有毛球寵物店。按 B 使用物品，P 餵食或換裝。地圖下方可找住宅和垃圾桶。紫色骰子屋和香腸攤提供虛擬風險體驗。被汽車或腳踏車撞到會扣體力 1、心情 5。按 L 查看等級與升級考，K 任務板每天都有可能賺錢或賠錢的理財任務。H 自動回家睡覺、K 接任務、N 看新聞、M 地圖、B 背包、J 手帳。用 Tab 和 Enter 選取，Esc 關閉一般視窗。</p><p>心情上限 100，體力每天補滿 5。知識記錄所有學習活動。只有上學與圖書室閱讀累積的校園知識能解鎖升級考。每次操作自動存檔。</p>'+disclaimer,[[saved?'已存於本機・繼續':'無法儲存・繼續',closeBox,'',false,true],['重新開始',restart]])
 }
 // Classroom rates are per game period. Only the demand account earns on days 7 and 14.
 const lockedCash=()=>s.term?.amount||0

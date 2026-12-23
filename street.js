@@ -293,7 +293,7 @@ const exams=[
 ]
 function levelPanel(){
  const r=rank(),p=schoolPoints(),next=ranks[r+1]
- return '<div class="note"><b>Level '+r+'・'+ranks[r][0]+'</b><br>校園知識 '+p+' 點'+(next?'<progress max="'+next[1]+'" value="'+p+'"></progress>下一級需要 '+next[1]+' 點，升級考答對 2/3 題。':'・已達最高等級')+'</div>'
+ return '<div class="note"><b>Level '+r+'・'+ranks[r][0]+'</b><br>校園知識 '+p+' 點'+(next?'<progress max="'+next[1]+'" value="'+p+'"></progress>下一級需要 '+next[1]+' 點，升級考答對 2/3 題。':'・已達最高等級')+'<small>知識 '+s.learn+' 點，記錄你學了多少。升級考只看校園知識，每天上學 +1，圖書室閱讀 +2。兩種點數都不算進前後測。</small></div>'
 }
 function academy(){
  const p=schoolPoints(),next=ranks[rank()+1],actions=[]
